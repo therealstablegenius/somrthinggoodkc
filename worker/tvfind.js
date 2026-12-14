@@ -41,20 +41,23 @@ const pick = (a, n, seed) => { const b = [...a]; let s = seed >>> 0 || 7; for (l
 
 async function fromArchive(cat, seen, want) {
   const out = [];
-  const q = `${IA_Q[cat]} AND mediatype:movies AND -collection:(tvarchive OR television)`;
-  const page = 1 + Math.floor(Math.random() * 5);
-  const u = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier&fl[]=title&fl[]=licenseurl&rows=60&page=${page}&sort[]=downloads+desc&output=json`;
+  const q = `${IA_Q[cat]} AND mediatype:movies AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*) AND NOT licenseurl:*-nc* AND NOT collection:(tvarchive OR television)`;
+  const page = 1 + Math.floor(Math.random() * 4);
+  const u = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier&fl[]=title&fl[]=licenseurl&rows=40&page=${page}&sort[]=downloads+desc&output=json`;
   const r = await fetch(u, { headers: { 'user-agent': 'SomethingGoodTV/1.0 (+https://somethinggoodkc.vip)' } });
   if (!r.ok) throw new Error('archive search ' + r.status);
   const docs = (await r.json()).response?.docs || [];
+  let looked = 0; // each lookup is one outside request; the free plan allows 50 per run
   for (const d of docs) {
-    if (out.length >= want) break;
+    if (out.length >= want || looked >= 10) break;
     const key = 'ia:' + d.identifier;
     if (seen.has(key) || BLOCK.test(d.title || '') || (d.licenseurl && !OK_LICENSE(d.licenseurl))) continue;
-    const m = await (await fetch('https://archive.org/metadata/' + encodeURIComponent(d.identifier))).json().catch(() => null);
+    looked++;
+    let m = null;
+    try { m = await (await fetch('https://archive.org/metadata/' + encodeURIComponent(d.identifier))).json(); } catch (e) { continue; }
     const md = m?.metadata || {};
     const lic = md.licenseurl || d.licenseurl;
-    if (!OK_LICENSE(lic) || md.noindex === 'true' || m?.is_dark) continue;
+    if (!m || !OK_LICENSE(lic) || md.noindex === 'true' || m.is_dark) continue;
     const title = String(Array.isArray(md.title) ? md.title[0] : md.title || d.title || '').trim();
     if (!title || BLOCK.test(title) || BLOCK.test(String(md.subject || ''))) continue;
     const f = (m.files || []).filter(x => /\.mp4$/i.test(x.name) && !/\.ia\.mp4$/i.test(x.name) && x.source !== 'metadata')
