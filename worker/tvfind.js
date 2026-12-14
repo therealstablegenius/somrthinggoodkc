@@ -133,7 +133,8 @@ export async function maybeDiscover(env) {
   const d = await loadAuto(env);
   if (!d.settings.on) return;
   const last = Date.parse(d.last?.at || 0), lock = Date.parse(d.lockAt || 0), now = Date.now();
-  if (now - last < 6 * 36e5 || now - lock < 10 * 6e4) return;
+  const wait = d.last && !d.last.found ? 15 * 6e4 : 6 * 36e5; // an empty run retries in 15 minutes
+  if (now - last < wait || now - lock < 10 * 6e4) return;
   d.lockAt = new Date().toISOString(); await saveAuto(env, d);
   await discover(env);
 }
