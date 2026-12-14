@@ -1,6 +1,7 @@
 // My Gifted Hands Catering — API Worker (food pop-ups, oils shop, Something Good TV)
 import '../public/blend.js';
 const Blend = globalThis.Blend;
+import { discover, loadAuto, saveAuto, publicAuto } from './tvfind.js';
 // D1 (customers, orders) · R2 (menu, photos, receipts, exports) · Stripe Checkout · Twilio SMS · Web Push
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json', ...h } });
 const bad = (m, s = 400) => json({ error: m }, s);
@@ -9,6 +10,9 @@ const uid = () => crypto.randomUUID();
 const STATUSES = ['pending', 'paid', 'preparing', 'ready', 'done', 'cancelled'];
 
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(discover(env).catch(e => console.error('tv discover', e)));
+  },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const p = url.pathname;
@@ -126,7 +130,7 @@ async function setupStatus(env) {
     secrets: {
       ADMIN_PASSWORD: has('ADMIN_PASSWORD'), ADMIN_TOKEN: has('ADMIN_TOKEN'), STRIPE_SECRET: has('STRIPE_SECRET'),
       STRIPE_WEBHOOK_SECRET: has('STRIPE_WEBHOOK_SECRET'), TWILIO_SID: has('TWILIO_SID'), TWILIO_TOKEN: has('TWILIO_TOKEN'),
-      VAPID_PRIVATE_JWK: has('VAPID_PRIVATE_JWK')
+      VAPID_PRIVATE_JWK: has('VAPID_PRIVATE_JWK'), YOUTUBE_API_KEY: has('YOUTUBE_API_KEY')
     },
     vars: { TWILIO_FROM: has('TWILIO_FROM'), OWNER_PHONE: has('OWNER_PHONE'), VAPID_PUBLIC: has('VAPID_PUBLIC') },
     stripeMode: env.STRIPE_SECRET ? (env.STRIPE_SECRET.startsWith('sk_live') || env.STRIPE_SECRET.startsWith('rk_live') ? 'live' : 'test') : null,
@@ -458,6 +462,27 @@ async function admin(req, env, url, path, ctx) {
       .bind(b.fp === '' || b.fp == null ? null : Number(b.fp), b.ifra ?? null, b.lots ?? null, st, b.notes ?? null, m[1]).run();
     return json({ ok: true });
   }
+  if (path === 'tv/auto' && M === 'GET') return json(await loadAuto(env));
+  if (path === 'tv/auto' && M === 'PUT') {
+    const b = await req.json(), d = await loadAuto(env);
+    for (const k of ['on', 'auto', 'cooking', 'culture']) if (k in b) d.settings[k] = !!b[k];
+    if ('max' in b) d.settings.max = Math.max(10, Math.min(500, Math.round(+b.max) || 150));
+    await saveAuto(env, d); return json(d);
+  }
+  if (path === 'tv/auto/remove' && M === 'POST') {
+    const { key } = await req.json(), d = await loadAuto(env);
+    d.items = d.items.filter(x => x.key !== key); d.pending = d.pending.filter(x => x.key !== key);
+    if (key && !d.blocked.includes(key)) d.blocked.push(String(key).slice(0, 120));
+    d.blocked = d.blocked.slice(-5000); await saveAuto(env, d); return json(d);
+  }
+  if (path === 'tv/auto/approve' && M === 'POST') {
+    const { key } = await req.json(), d = await loadAuto(env);
+    const go = d.pending.filter(x => key === '*' || x.key === key);
+    d.pending = d.pending.filter(x => !go.includes(x)); d.items.push(...go);
+    if (d.items.length > d.settings.max) d.items = d.items.slice(d.items.length - d.settings.max);
+    await saveAuto(env, d); return json(d);
+  }
+  if (path === 'tv/discover' && M === 'POST') return json(await discover(env));
   if (path === 'tv' && M === 'PUT') {
     const t = await req.json();
     const items = (Array.isArray(t.items) ? t.items : []).map(v => ({ id: String(v.id || ''), title: String(v.title || '').slice(0, 140), dur: Math.max(0, Math.min(86400, Math.round(Number(v.dur) || 0))) }))
@@ -654,8 +679,9 @@ async function shopCheckout(req, env, url) {
 // ---------- Something Good TV ----------
 async function getTv(env, url) {
   const o = await env.BUCKET.get('tv.json');
-  if (o) return o.json();
-  return (await env.ASSETS.fetch(new Request(new URL('/tv.json', url)))).json();
+  const tv = o ? await o.json() : await (await env.ASSETS.fetch(new Request(new URL('/tv.json', url)))).json();
+  tv.auto = publicAuto(await loadAuto(env));
+  return tv;
 }
 
 // ---------- SMS (Twilio) ----------
