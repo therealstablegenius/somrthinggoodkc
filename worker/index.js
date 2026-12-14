@@ -502,6 +502,10 @@ async function admin(req, env, url, path, ctx) {
       .bind(b.fp === '' || b.fp == null ? null : Number(b.fp), b.ifra ?? null, b.lots ?? null, st, b.notes ?? null, m[1]).run();
     return json({ ok: true });
   }
+  if (path === 'orders/clear-board' && M === 'POST') {
+    const r = await env.DB.prepare("UPDATE orders SET status='done', updated=? WHERE status='ready'").bind(now()).run();
+    return json({ cleared: r.meta.changes });
+  }
   if (path === 'alerts' && M === 'POST') {
     const { sub } = await req.json();
     if (!sub?.endpoint?.startsWith('https://')) return bad('bad subscription');

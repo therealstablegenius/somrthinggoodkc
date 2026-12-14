@@ -115,6 +115,7 @@ main{padding:16px 0 80px}
     <label>Show<select id="oStatus"><option value="active">Active (to cook / pick up)</option><option value="done">Picked up</option><option value="cancelled">Cancelled</option><option value="">Everything paid</option></select></label>
     <button id="oRefresh" type="button">Refresh</button>
     <button id="alertOn" type="button" class="b">Turn on order alerts</button>
+    <button id="clearBoard" type="button">Clear pickup board</button>
     <a href="/board.html" target="_blank" rel="noopener" style="align-self:center">Pickup board (TV) ↗</a>
   </div>
   <div id="newOrder" class="card" hidden style="border-color:var(--gold);background:#1c170b;margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between"><b id="newOrderT"></b><button type="button" id="newOrderX">Got it</button></div>
@@ -373,6 +374,7 @@ main{padding:16px 0 80px}
     <li><b>New item</b>: Menu → Quick add, or Duplicate a similar item and edit it.</li>
     <li><b>Pop-ups</b>: Pop-ups tab → set the date, place, pickup slots and order cutoff.</li>
     <li><b>Orders</b>: new paid orders land in <b>Received</b> and the kitchen gets a text, an email and a phone alert. Tap <b>Start cooking</b>, then <b>Ready</b> (texts and pushes the customer), then <b>Picked up</b>. Press <b>Turn on order alerts</b> once on each phone or tablet the kitchen uses.</li>
+    <li><b>Cancel / clear</b>: every order card has <b>Cancel</b> (tap twice; refund it in Stripe). <b>Clear pickup board</b> marks every Ready order as picked up so the TV board is empty.</li>
     <li><b>Pickup board</b>: open <a href="/board.html" target="_blank" rel="noopener">somethinggoodkc.vip/board.html</a> on a TV at the pop-up and press Full screen. It shows order numbers only (no names or money): Received, Cooking, and Ready, with a chime when an order is ready.</li>
     <li><b>Oils</b>: made-to-order queue, batch log with flash point and cure date, labels.</li>
     <li><b>TV</b>: paste the client's YouTube links. They play in rotation around the clock. The Video finder adds cooking and culture videos about every 6 hours; remove any with ×.</li>
@@ -474,7 +476,7 @@ function renderOrders(){
       ${o.notes?`<div style="background:var(--card2);border-radius:8px;padding:8px"><b>Note:</b> ${esc(o.notes)}</div>`:''}
       <div class="mute">${money(o.total_cents)} paid · alerts: ${o.sms_ok?'text':''}${o.sms_ok&&o.push?' + ':''}${o.push?'push':''}${!o.sms_ok&&!o.push?'none':''}</div>
       <div class="acts">${n?`<button class="${n[2]}" type="button" data-st="${esc(o.id)}" data-to="${n[0]}">${n[1]}</button>`:''}
-        ${['paid','preparing'].includes(o.status)?`<button class="r" type="button" data-st="${esc(o.id)}" data-to="cancelled">Cancel</button>`:''}
+        ${['paid','preparing','ready'].includes(o.status)?`<button class="r" type="button" data-st="${esc(o.id)}" data-to="cancelled">Cancel</button>`:''}
         ${o.status==='ready'?`<button type="button" data-st="${esc(o.id)}" data-to="ready">Re-send alert</button>`:''}</div>
     </article>`};
   if($('#oStatus').value==='active'){
@@ -509,6 +511,10 @@ async function watchOrders(){
   if(view==='orders'){ORDERS=$('#oStatus').value==='active'&&!$('#oPop').value?L:ORDERS;if($('#oStatus').value==='active'&&!$('#oPop').value)renderOrders();else loadOrders()}
   stats();
 }
+$('#clearBoard').addEventListener('click',async()=>{
+  if(!confirm('Mark every Ready order as picked up? They come off the pickup board.'))return;
+  if(DEMO){toast('Demo: the board clears on the live site.');return}
+  try{const r=await api('orders/clear-board',{method:'POST'});toast(`Pickup board cleared: ${r.cleared} order${r.cleared===1?'':'s'} marked picked up.`);loadOrders()}catch(e){toast(e.message,1)}});
 $('#newOrderX').addEventListener('click',()=>{$('#newOrder').hidden=true;document.title=baseTitle});
 setInterval(watchOrders,15000);
 $('#alertOn').addEventListener('click',async()=>{

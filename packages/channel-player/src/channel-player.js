@@ -39,7 +39,8 @@ export function positionAt(list, epochMs, at = Date.now()) {
 }
 /** Normalize one lineup entry. Accepts {id} (YouTube), {youtube}, {url} (mp4/webm/m3u8), {hls}. */
 export function normalize(x) {
-  const v = { ...x, dur: Math.max(1, Number(x.dur || x.duration) || 600) };
+  const known = Number(x.dur || x.duration) > 0;
+  const v = { ...x, dur: known ? Number(x.dur || x.duration) : 900, guess: !known }; // unknown lengths are learned while playing
   if (v.youtube) v.id = v.youtube;
   if (v.hls) { v.url = v.hls; v.kind = 'hls'; }
   if (!v.kind) v.kind = v.url ? (/\.m3u8(\?|$)/i.test(v.url) ? 'hls' : 'file') : 'youtube';
@@ -92,7 +93,8 @@ export class ChannelPlayer extends HTMLElement {
       bug: $('.bug'), sound: $('.sound'), title: $('.now h3'), bar: $('.bar i'), meta: $('.meta'), credit: $('.credit'), guide: $('.guide'), now: $('.now') };
     this.list = []; this.cur = -1; this.muted = true; this.ready = false; this.yt = null; this.hls = null; this.epoch = 0;
     this.el.sound.onclick = () => this.unmute();
-    this.el.video.addEventListener('ended', () => { this.cur = -1; this.tick(); });
+    this.el.video.addEventListener('ended', () => this.ended());
+    this.el.video.addEventListener('durationchange', () => { if (!this.el.video.hidden) this.learn(this.el.video.duration); });
     this.el.video.addEventListener('error', () => { if (!this.el.video.hidden && this.el.video.getAttribute('src')) this.skip(); });
   }
   connectedCallback() {
@@ -137,6 +139,18 @@ export class ChannelPlayer extends HTMLElement {
     try { this.yt.unMute(); this.yt.setVolume(100); if (this.el.video.hidden) this.yt.playVideo(); } catch (e) {}
     this.el.sound.hidden = true;
   }
+  // A video finished before its listed length ended: move the clock on so the channel doesn't stall.
+  ended() { const p = this.position; if (p && p.index === this.cur && this.list[p.index].dur - p.offset > 2) this.skip(); else { this.cur = -1; this.tick(); } }
+  // Learn the real length of an item listed without one (only on this viewer's copy).
+  learn(d) {
+    const v = this.list[this.cur]; if (!v || !v.guess || !(d > 0) || !isFinite(d)) return;
+    const p = this.position; if (!p || p.index !== this.cur) return;
+    v.dur = Math.round(d); v.guess = false;
+    // keep this exact moment on screen: re-anchor the clock so index and offset stay the same
+    const before = this.list.slice(0, p.index).reduce((a, x) => a + x.dur, 0);
+    this.epoch = Date.now() - (before + Math.min(p.offset, v.dur - 1)) * 1000;
+    this.renderGuide(); this.emit('learn', { item: v, dur: v.dur });
+  }
   skip() { const p = this.position; if (!p) return; this.epoch -= (this.list[p.index].dur - p.offset) * 1000; this.cur = -1; this.tick(); this.emit('skip', { item: this.list[p.index] }); }
 
   async startYouTube() {
@@ -144,7 +158,7 @@ export class ChannelPlayer extends HTMLElement {
       if (!window.YT?.Player) { const prev = window.onYouTubeIframeAPIReady; const ready = new Promise(r => (window.onYouTubeIframeAPIReady = () => { prev && prev(); r(); })); await load(YT_API); await ready; }
       this.yt = new YT.Player(this.shadowRoot.getElementById('yt'), {
         playerVars: { autoplay: 1, mute: 1, playsinline: 1, controls: 0, modestbranding: 1, rel: 0, disablekb: 1, iv_load_policy: 3 },
-        events: { onReady: () => this.goLive(), onStateChange: e => { if (e.data === 0) { this.cur = -1; this.tick(); } }, onError: () => { if (this.list[this.cur]?.kind === 'youtube') this.skip(); } }
+        events: { onReady: () => this.goLive(), onStateChange: e => { if (e.data === 1) this.learn(this.yt.getDuration?.()); if (e.data === 0) this.ended(); }, onError: () => { if (this.list[this.cur]?.kind === 'youtube') this.skip(); } }
       });
     } catch (e) { if (this.list.some(v => v.kind !== 'youtube')) this.goLive(); else this.slate(this.data.name || 'Off air', 'Video could not load here.'); }
   }
