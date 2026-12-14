@@ -80,6 +80,8 @@ main{padding:16px 0 80px}
     <button type="button" data-view="popups" aria-pressed="false">Pop-ups</button>
     <button type="button" data-view="menu" aria-pressed="false">Menu</button>
     <button type="button" data-view="customers" aria-pressed="false">Customers</button>
+    <button type="button" data-view="oils" aria-pressed="false">Oils</button>
+    <button type="button" data-view="tv" aria-pressed="false">TV</button>
   </div>
 </header>
 
@@ -213,9 +215,61 @@ main{padding:16px 0 80px}
   <table class="ctable"><thead><tr><th>Name</th><th>Phone</th><th class="h">Orders</th><th class="h">Spent</th><th class="h">Last order</th></tr></thead><tbody id="cList"></tbody></table>
 </section>
 
+
+<style>
+.oilgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.oilgrid{grid-template-columns:minmax(0,1fr)}}
+.oc h2{font-family:Cinzel,serif;color:var(--gold);font-size:18px;margin-bottom:8px}
+.bt{display:grid;gap:6px;border-top:1px solid var(--line);padding:10px 0}
+.bt .hd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ship{font-size:13px;border-radius:8px;padding:4px 8px;background:var(--card2)}
+.ship.untested{color:#ffd98a}.ship.flammable{color:#ff9b8a}.ship.ok{color:#8fe3a8}
+.fx{width:100%;border-collapse:collapse;font-size:14px}.fx td{padding:4px;border-bottom:1px solid var(--line)}.fx input{min-height:36px;padding:4px 6px}
+.okc{color:#8fe3a8;font-size:13px}.bad{color:#ff9b8a;font-size:13px}
+.lbl{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px}
+.lbl .paper{background:#fff;color:#111;width:min(380px,100%);border-radius:8px;padding:16px;font:12px/1.35 Georgia,serif;display:grid;gap:6px}
+.lbl .paper h3{font:700 18px Georgia,serif}
+@media print{body *{visibility:hidden}.lbl,.lbl *{visibility:visible}.lbl{position:absolute;inset:0;background:#fff}.lbl .noprint{display:none}}
+.tvl{display:grid;gap:6px}
+.tvr{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:6px;align-items:center;background:var(--card2);border-radius:10px;padding:6px}
+.tvr input{min-height:38px}
+</style>
+<section id="v-oils" hidden>
+  <div class="oilgrid">
+    <div class="card oc"><h2>Made-to-order queue</h2><p class="mute" style="margin-top:0">Paid oils orders. Make a batch for each line, rest it, then mark the order ready or shipped from Orders.</p><div id="oQueue"></div></div>
+    <form class="card oc" id="bForm" style="display:grid;gap:10px"><h2>New stock batch</h2>
+      <div class="grid2"><label>Signature blend<select id="bProd"></select></label><label>Bottles<input id="bUnits" type="number" min="1" value="12"></label>
+        <label>Mixed on<input id="bMade" type="date"></label><label>Flash point °C (tested or certified)<input id="bFp" type="number" step="0.5" placeholder="Leave blank until tested"></label></div>
+      <label>IFRA certificate / SDS references<input id="bIfra" placeholder="Supplier, certificate number, amendment"></label>
+      <label>Supplier lot numbers<input id="bLots" placeholder="Bergamot FCF lot 2311-04, Jojoba lot J889…"></label>
+      <button class="g" type="submit">Create batch</button></form>
+  </div>
+  <div class="card oc" style="margin-top:14px"><h2>Batches</h2><div id="bList"></div></div>
+  <div class="card oc" style="margin-top:14px"><h2>Hair &amp; body care products</h2><p class="mute" style="margin-top:0">Ready-made products with photos. List every ingredient before launch; it shows in the shop. Save with the button at the bottom.</p><div id="goodsEd"></div></div>
+  <div class="card oc" style="margin-top:14px"><h2>Signature formulas</h2>
+    <p class="mute" style="margin-top:0">Percentages are of the fragrance concentrate, which is diluted to <span id="concPct"></span>% in the bottle. Every save is checked against the ingredient ceilings below.</p>
+    <div id="sigEd"></div>
+    <details style="margin-top:12px"><summary style="cursor:pointer;min-height:32px">Ingredient library: ceilings &amp; flash points</summary>
+      <p class="mute">Ceiling = max % in the finished product. Replace the starting values with the numbers on each supplier's IFRA certificate and SDS.</p><div style="overflow-x:auto"><table class="fx" id="libEd"></table></div></details>
+    <p style="margin-top:12px"><button class="g" type="button" id="shopSave">Save formulas &amp; prices</button> <span class="mute" id="shopMsg"></span></p>
+  </div>
+</section>
+
+<section id="v-tv" hidden>
+  <div class="card oc" style="display:grid;gap:10px"><h2 style="font-family:Cinzel,serif;color:var(--gold);font-size:18px">Something Good TV</h2>
+    <div class="grid2"><label>Channel name<input id="tvName"></label><label>Tagline<input id="tvTag"></label></div>
+    <label class="pick" style="background:none;padding:0"><input type="checkbox" id="tvShuf"><span>Shuffle the order (same for every viewer)</span></label>
+    <form id="tvAdd" style="display:flex;gap:8px;flex-wrap:wrap"><input id="tvUrl" placeholder="Paste a YouTube link" style="flex:1 1 240px"><button class="b" type="submit">Add video</button></form>
+    <p class="mute" id="tvMsg" style="margin:0">Videos play in this order around the clock, then loop. Each video must allow embedding on YouTube.</p>
+    <div class="tvl" id="tvList"></div>
+    <div><button class="g" type="button" id="tvSave">Save channel</button> <a href="tv.html" style="margin-left:10px">Watch the channel →</a></div>
+    <div id="ytProbe" style="position:absolute;width:1px;height:1px;overflow:hidden;left:-9999px"></div>
+  </div>
+</section>
 </main>
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
+<script src="blend.js"></script>
 
 <script>
 {
@@ -255,8 +309,8 @@ document.querySelector('.tabs').addEventListener('click',e=>{
   const b=e.target.closest('[data-view]');if(!b)return;
   if(view==='menu'&&dirty&&b.dataset.view!=='menu')toast('Menu has unsaved changes.',1);
   view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  ['orders','popups','menu','customers'].forEach(v=>$('#v-'+v).hidden=v!==view);
-  ({orders:loadOrders,popups:loadPops,menu:()=>{},customers:loadCustomers})[view]();
+  ['orders','popups','menu','customers','oils','tv'].forEach(v=>$('#v-'+v).hidden=v!==view);
+  ({orders:loadOrders,popups:loadPops,menu:()=>{},customers:loadCustomers,oils:loadOils,tv:loadTv})[view]();
 });
 async function stats(){try{const s=await api('stats');$('#sActive').textContent=s.active;$('#sCust').textContent=s.customers;$('#sSales').textContent=money(s.sales30)}catch(e){}}
 
@@ -280,7 +334,7 @@ function renderOrders(){
     <article class="card ord ${esc(o.status)}">
       <div class="hd"><span class="t">${o.slot?esc(niceTime(o.slot)):esc(niceDate(o.event_date))}</span><span class="chip">${esc(o.status)}</span></div>
       <div><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}">${esc(fmtPhone(o.phone))}</a></div>
-      <div class="mute">${o.kind==='popup'?esc(o.popup_title||'Pop-up')+' · '+esc(niceDate(o.event_date)):`Catering · ${esc(o.how)} · ${esc(niceDate(o.event_date))} ${esc(niceTime(o.event_time))}${o.guests?' · '+o.guests+' guests':''}`}${o.address?'<br>'+esc(o.address):''}</div>
+      <div class="mute">${o.kind==='shop'?`Oils order · ${o.how==='Ship'?'Ship':'Pickup · '+esc(o.popup_title||'pop-up')+' · '+esc(niceDate(o.event_date))}`:o.kind==='popup'?esc(o.popup_title||'Pop-up')+' · '+esc(niceDate(o.event_date)):`Catering · ${esc(o.how)} · ${esc(niceDate(o.event_date))} ${esc(niceTime(o.event_time))}${o.guests?' · '+o.guests+' guests':''}`}${o.address?'<br>'+esc(o.address):''}</div>
       <ul>${o.items.map(i=>`<li>${i.qty} × ${esc(i.name)} <span class="mute">(${esc([i.size!=='Bowl'&&i.size,i.opt].filter(Boolean).join(' · '))})</span></li>`).join('')}</ul>
       ${o.notes?`<div style="background:var(--card2);border-radius:8px;padding:8px"><b>Note:</b> ${esc(o.notes)}</div>`:''}
       <div class="mute">${money(o.total_cents)} paid · #${esc(o.id.slice(0,8).toUpperCase())} · alerts: ${o.sms_ok?'text':''}${o.sms_ok&&o.push?' + ':''}${o.push?'push':''}${!o.sms_ok&&!o.push?'none':''}</div>
@@ -490,6 +544,126 @@ $('#cCsv').addEventListener('click',async()=>{
   }catch(e){toast(e.message,1)}
 });
 
+/* ---------- oils ---------- */
+let SHOP=null,BATCH=[];
+const Bl=window.Blend;
+const libName=id=>(SHOP.library.find(i=>i.id===id)||{}).name||id;
+async function loadOils(){
+  try{SHOP=DEMO?(MOCK.shop||(MOCK.shop=await (await fetch('shop.json')).json())):await (await fetch('api/shop',{cache:'no-store'})).json();BATCH=await api('batches')}catch(e){return toast(e.message||'Could not load the shop.',1)}
+  $('#bProd').innerHTML=SHOP.signatures.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  if(!$('#bMade').value){const d=new Date();$('#bMade').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+  $('#concPct').textContent=SHOP.perfumeConc;
+  let orders=[];try{orders=(await api('orders?status=active')).filter(o=>o.kind==='shop')}catch(e){}
+  const made=new Set(BATCH.map(b=>b.order_id+':'+b.line));
+  $('#oQueue').innerHTML=orders.flatMap(o=>o.items.map((i,n)=>({o,i,n}))).filter(x=>x.i.formula).map(({o,i,n})=>{const has=BATCH.some(b=>b.order_id===o.id&&b.notes===('line '+n));return`
+    <div class="bt"><div class="hd"><b>${esc(i.name)} ×${i.qty}</b><span class="chip">${esc(o.status)}</span></div>
+    <div class="mute">${esc(o.name)} · ${o.how==='Ship'?'Ship':'Pickup'} · ${esc(i.opt||i.size)}</div>
+    ${has?'<span class="okc">Batch made</span>':`<button type="button" data-mk="${esc(o.id)}:${n}">Make batch for this order</button>`}</div>`}).join('')||'<p class="mute">No oils orders waiting.</p>';
+  renderBatches();renderSigEd();
+}
+function shipTxt(fp){const c=Bl.shipClass(fp);return`<span class="ship ${c.code}">${esc(c.text)}</span>`}
+function renderBatches(){
+  const today=new Date().toISOString().slice(0,10);
+  $('#bList').innerHTML=BATCH.map(b=>`<div class="bt"><div class="hd"><b>${esc(b.id)}</b><span class="chip">${esc(b.status==='curing'&&b.ready<=today?'ready to release':b.status)}</span></div>
+    <div>${esc(b.name)} · ${b.units} bottle(s) · mixed ${esc(b.made)} · rests until ${esc(b.ready)}</div>
+    <div>${shipTxt(b.fp)}</div>
+    <div class="grid2"><label>Flash point °C<input type="number" step="0.5" value="${b.fp??''}" data-bfp="${esc(b.id)}"></label>
+      <label>Status<select data-bst="${esc(b.id)}">${['curing','ready','sold','recalled'].map(s=>`<option ${s===b.status?'selected':''}>${s}</option>`).join('')}</select></label></div>
+    <div class="mute">${b.ifra_ref?'IFRA/SDS: '+esc(b.ifra_ref):'No IFRA/SDS reference yet'}${b.lots?' · Lots: '+esc(b.lots):''}</div>
+    <div><button type="button" data-lbl="${esc(b.id)}">Print label</button></div></div>`).join('')||'<p class="mute">No batches yet.</p>';
+}
+function renderSigEd(){
+  $('#sigEd').innerHTML=SHOP.signatures.map((s,si)=>{const sum=s.f.reduce((a,x)=>a+Number(x[1]),0);let c={ok:false,issues:['—']};try{c=Bl.check(Bl.perfume(s,SHOP),'perfume',SHOP)}catch(e){}
+    return`<details class="bt"><summary style="cursor:pointer;display:flex;gap:10px;justify-content:space-between"><b>${esc(s.name)}</b><span class="${c.ok&&Math.abs(sum-100)<.05?'okc':'bad'}">${c.ok&&Math.abs(sum-100)<.05?'Passes':'Needs fixing'} · ${sum}%</span></summary>
+    <div class="grid2"><label>Price<input type="number" step="0.5" value="${s.price}" data-sp="${si}"></label><label>Description<input value="${esc(s.notes)}" data-sn="${si}"></label></div>
+    <table class="fx">${s.f.map(([id,p],fi)=>`<tr><td>${esc(libName(id))}</td><td style="width:110px"><input type="number" step="0.5" value="${p}" data-sf="${si}:${fi}" aria-label="${esc(libName(id))} percent"></td><td class="mute">${Bl.round(p*SHOP.perfumeConc/100,2)}% in bottle</td></tr>`).join('')}</table>
+    ${c.issues.filter(x=>x!=='—').map(x=>`<div class="bad">${esc(x)}</div>`).join('')}
+    <div class="mute">Lowest flash point: ${c.lowestFP?esc(c.lowestFP.name)+' '+c.lowestFP.fp+'°C':'—'}${c.unknownFP?.length?' · Get flash point from SDS: '+esc(c.unknownFP.join(', ')):''}</div></details>`}).join('');
+  $('#goodsEd').innerHTML=(SHOP.goods||[]).map((g,gi)=>`<div class="bt" style="grid-template-columns:110px minmax(0,1fr);display:grid;gap:12px">${g.img?`<img src="${esc(g.img)}" alt="" style="width:110px;height:88px;object-fit:cover;border-radius:10px">`:'<span></span>'}
+    <div style="display:grid;gap:6px"><div class="grid2"><label>Name<input value="${esc(g.name)}" data-gd="${gi}:name"></label><label>Price<input type="number" step="0.5" value="${g.price}" data-gd="${gi}:price"></label><label>Size<input value="${esc(g.size)}" data-gd="${gi}:size"></label></div>
+    <label>Description<input value="${esc(g.desc)}" data-gd="${gi}:desc"></label><label>Ingredients (label order, highest first)<textarea rows="2" data-gd="${gi}:ingredients">${esc(g.ingredients||'')}</textarea></label>
+    ${g.ingredients?'':'<span class="bad">Ingredients needed before launch</span>'}</div></div>`).join('')||'<p class="mute">No products yet.</p>';
+  $('#libEd').innerHTML='<tr><td><b>Ingredient</b></td><td><b>Perfume ceiling %</b></td><td><b>Hair ceiling %</b></td><td><b>Flash point °C</b></td></tr>'+SHOP.library.map((i,li)=>`<tr><td>${esc(i.name)}<br><span class="mute">${esc(i.inci)}</span></td>
+    ${i.type==='eo'?`<td><input type="number" step="0.05" value="${i.cap??''}" data-lc="${li}:cap"></td><td><input type="number" step="0.05" value="${i.hairCap??''}" data-lc="${li}:hairCap"></td>`:'<td class="mute">carrier</td><td></td>'}
+    <td><input type="number" step="1" value="${i.fp??''}" data-lc="${li}:fp" placeholder="SDS"></td></tr>`).join('');
+}
+$('#v-oils').addEventListener('input',e=>{
+  const d=e.target.dataset,v=e.target.value;if(!SHOP)return;
+  if(d.sp)SHOP.signatures[d.sp].price=+v;else if(d.sn)SHOP.signatures[d.sn].notes=v;
+  else if(d.sf){const [s,f]=d.sf.split(':');SHOP.signatures[s].f[f][1]=+v}
+  else if(d.gd){const [i,key]=d.gd.split(':');SHOP.goods[i][key]=key==='price'?+v:v}
+  else if(d.lc){const [i,key]=d.lc.split(':');SHOP.library[i][key]=v===''?null:+v}
+  else return;$('#shopMsg').textContent='Unsaved changes';
+});
+$('#v-oils').addEventListener('change',async e=>{
+  const d=e.target.dataset;
+  if(d.sf||d.lc){const open=[...document.querySelectorAll('#sigEd details')].map(x=>x.open);renderSigEd();document.querySelectorAll('#sigEd details').forEach((x,i)=>x.open=open[i])}
+  if(d.bfp||d.bst){try{await api('batches/'+(d.bfp||d.bst),{method:'PATCH',body:JSON.stringify(d.bfp?{fp:e.target.value}:{status:e.target.value})});BATCH=await api('batches');renderBatches();toast('Batch updated')}catch(err){toast(err.message,1)}}
+});
+$('#v-oils').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mk){const [orderId,line]=b.dataset.mk.split(':');b.disabled=true;try{const r=await api('batches',{method:'POST',body:JSON.stringify({orderId,line:+line,notes:'line '+line})});toast('Batch '+r.id+' created');loadOils()}catch(err){toast(err.message,1);b.disabled=false}}
+  if(b.dataset.lbl)showLabel(BATCH.find(x=>x.id===b.dataset.lbl));
+});
+$('#bForm').addEventListener('submit',async e=>{e.preventDefault();
+  try{const r=await api('batches',{method:'POST',body:JSON.stringify({product:$('#bProd').value,units:$('#bUnits').value,made:$('#bMade').value,fp:$('#bFp').value,ifra:$('#bIfra').value,lots:$('#bLots').value})});toast('Batch '+r.id+' created');$('#bFp').value='';loadOils()}catch(err){toast(err.message,1)}});
+$('#shopSave').addEventListener('click',async()=>{try{await api('shop',{method:'PUT',body:JSON.stringify(SHOP)});$('#shopMsg').textContent='Saved. Live in the shop now.';toast('Formulas saved')}catch(err){toast(err.message,1);$('#shopMsg').textContent=err.message}});
+function showLabel(b){
+  const c=Bl.check(b.formula,b.kind,SHOP),size=b.kind==='hair'?SHOP.hair.size:SHOP.perfumeSize;
+  const warn=['For external use only.','Patch test before first use.','Avoid eyes and broken skin.','Keep out of reach of children.','Stop use if irritation occurs.'];
+  if(c.flags.includes('pregnancy'))warn.push('Ask a doctor before use if pregnant or nursing.');
+  if(c.flags.some(f=>/not for children/.test(f)))warn.push('Not for children under 6.');
+  if(c.flags.includes('tree nut'))warn.push('Contains tree nut oil.');
+  const el=document.createElement('div');el.className='lbl';el.setAttribute('role','dialog');el.setAttribute('aria-label','Label');
+  el.innerHTML=`<div class="paper"><h3>${esc(b.name)}</h3><div>My Gifted Hands · ${esc(b.kind==='hair'?'Hair oil':'Perfume oil')}</div>
+    <div><b>Net contents:</b> ${esc(size==='10 mL roll-on'?'0.34 fl oz (10 mL)':size)}</div>
+    <div><b>Ingredients:</b> ${esc(c.inci.join(', '))}.</div>
+    <div><b>Warnings:</b> ${esc(warn.join(' '))}</div>
+    <div><b>Batch:</b> ${esc(b.id)} · <b>Made:</b> ${esc(b.made)} · Best within 12 months of opening</div>
+    <div>Distributed by My Gifted Hands Catering, <span style="background:#ffe9a8">business address</span>. To report a reaction: <span style="background:#ffe9a8">phone or email</span></div>
+    <div class="noprint" style="display:flex;gap:8px;margin-top:8px"><button type="button" class="g" data-pr>Print</button><button type="button" data-cl>Close</button></div></div>`;
+  el.addEventListener('click',ev=>{if(ev.target.closest('[data-cl]')||ev.target===el)el.remove();if(ev.target.closest('[data-pr]')){try{window.print()}catch(e){toast('Printing works on the live site.',1)}}});
+  document.body.append(el);
+}
+
+/* ---------- Something Good TV ---------- */
+let TVD=null;
+const ytId=u=>{u=String(u).trim();const m=u.match(/(?:youtu\.be\/|v=|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/);return m?m[1]:/^[\w-]{11}$/.test(u)?u:null};
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
+const toSec=v=>{const p=String(v).split(':').map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:Number(v)*60||0};
+async function loadTv(){
+  try{TVD=DEMO?(MOCK.tv||(MOCK.tv=await (await fetch('tv.json')).json())):await (await fetch('api/tv',{cache:'no-store'})).json()}catch(e){return toast('Could not load the channel.',1)}
+  TVD.items=TVD.items||[];$('#tvName').value=TVD.name||'';$('#tvTag').value=TVD.tagline||'';$('#tvShuf').checked=!!TVD.shuffle;renderTv();
+}
+function renderTv(){
+  $('#tvList').innerHTML=TVD.items.map((v,i)=>`<div class="tvr"><input value="${esc(v.title)}" data-tt="${i}" aria-label="Title"><input value="${mmss(v.dur)}" data-td="${i}" aria-label="Length (minutes:seconds)">
+    <span style="display:flex;gap:4px"><button type="button" data-tu="${i}" aria-label="Move up">↑</button><button type="button" data-tdn="${i}" aria-label="Move down">↓</button><button type="button" class="r" data-tr="${i}" aria-label="Remove">×</button></span></div>`).join('')||'<p class="mute">No videos yet. Paste a YouTube link above.</p>';
+  const tot=TVD.items.reduce((a,v)=>a+v.dur,0);$('#tvMsg').textContent=TVD.items.length?`${TVD.items.length} videos · ${Math.floor(tot/3600)}h ${Math.round(tot%3600/60)}m loop. Plays in this order around the clock.`:'Videos play in order around the clock, then loop. Each video must allow embedding on YouTube.';
+}
+let ytReady=null;
+function ytApi(){return ytReady||(ytReady=new Promise((res,rej)=>{if(window.YT?.Player)return res();window.onYouTubeIframeAPIReady=res;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=rej;document.head.append(s);setTimeout(rej,8000)}))}
+async function probe(id){ // load the video muted, read its title and length
+  await ytApi();
+  return new Promise((res,rej)=>{const host=document.createElement('div');$('#ytProbe').append(host);let p;
+    const done=v=>{try{p.destroy()}catch(e){}host.remove();v?res(v):rej()};
+    p=new YT.Player(host,{videoId:id,width:200,height:120,playerVars:{autoplay:1,mute:1,playsinline:1},events:{
+      onReady:e=>{e.target.mute();e.target.playVideo()},
+      onStateChange:e=>{const d=e.target.getDuration();if(d>0)done({title:e.target.getVideoData().title||'',dur:Math.round(d)})},
+      onError:()=>done(null)}});
+    setTimeout(()=>done(null),10000)});
+}
+$('#tvAdd').addEventListener('submit',async e=>{e.preventDefault();
+  const id=ytId($('#tvUrl').value);if(!id)return toast('That doesn\'t look like a YouTube link.',1);
+  $('#tvMsg').textContent='Reading the video…';let info=null;try{info=await probe(id)}catch(err){}
+  TVD.items.push({id,title:info?.title||'New video',dur:info?.dur||600});$('#tvUrl').value='';renderTv();
+  toast(info?'Added: '+info.title:'Added. Type its title and length (it couldn\'t be read here).',!info);
+});
+$('#tvList').addEventListener('input',e=>{const d=e.target.dataset;if(d.tt)TVD.items[d.tt].title=e.target.value;if(d.td)TVD.items[d.td].dur=toSec(e.target.value)});
+$('#tvList').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;const I=TVD.items;
+  if(d.tr!=null)I.splice(d.tr,1);else if(d.tu!=null&&d.tu>0)[I[d.tu-1],I[d.tu]]=[I[d.tu],I[d.tu-1]];else if(d.tdn!=null&&+d.tdn<I.length-1)[I[+d.tdn+1],I[d.tdn]]=[I[d.tdn],I[+d.tdn+1]];renderTv()});
+$('#tvSave').addEventListener('click',async()=>{TVD.name=$('#tvName').value;TVD.tagline=$('#tvTag').value;TVD.shuffle=$('#tvShuf').checked;
+  try{TVD=await api('tv',{method:'PUT',body:JSON.stringify(TVD)});renderTv();toast('Channel saved — live now')}catch(err){toast(err.message,1)}});
+
 /* ---------- demo kitchen (preview only, in memory) ---------- */
 const MOCK={};
 function seed(){
@@ -529,6 +703,15 @@ async function mock(path,opt={}){
   if((m=p.match(/^customers\/(.+)$/))){const c=MOCK.customers.find(x=>x.id===m[1]);if(M==='PATCH'){c.notes=body.notes;c.sms_ok=body.smsOk?1:0;return{ok:true}}
     return{...c,orders:MOCK.orders.filter(o=>o.customer_id===c.id).map(o=>({...o,items:JSON.parse(o.items)}))}}
   if(p==='customers.csv')throw new Error('CSV export works once the app is live.');
+  if(p==='shop'&&M==='PUT'){for(const s of body.signatures){const c=Bl.check(Bl.perfume(s,body),'perfume',body);if(!c.ok)throw new Error(s.name+': '+c.issues.join('; '))}MOCK.shop=body;return{ok:true}}
+  if(p==='batches'&&M==='GET')return (MOCK.batches||[]);
+  if(p==='batches'&&M==='POST'){const shop=MOCK.shop,sig=shop.signatures.find(s=>s.id===body.product);let formula,kind='perfume',name;
+    if(body.orderId)throw new Error('Order batches work once the app is live.');formula=Bl.perfume(sig,shop);name=sig.name;
+    const made=body.made||new Date().toISOString().slice(0,10),rd=new Date(made+'T12:00:00Z');rd.setUTCDate(rd.getUTCDate()+shop.cureDays.perfume);
+    const b={id:`GH-${sig.id.replace(/[^a-z0-9]/gi,'').slice(0,6).toUpperCase()}-${made.slice(2).replace(/-/g,'')}-${(MOCK.batches||[]).length+1}`,product:sig.id,name,kind,formula,units:+body.units||1,made,ready:rd.toISOString().slice(0,10),fp:body.fp===''?null:+body.fp,ifra_ref:body.ifra,lots:body.lots,status:'curing'};
+    (MOCK.batches=MOCK.batches||[]).unshift(b);return{id:b.id}}
+  if((m=p.match(/^batches\/(.+)$/))){const b=MOCK.batches.find(x=>x.id===m[1]);if(body.fp!=null)b.fp=body.fp===''?null:+body.fp;if(body.status)b.status=body.status;return{ok:true}}
+  if(p==='tv'&&M==='PUT'){MOCK.tv={...body,epoch:body.epoch||new Date().toISOString()};return MOCK.tv}
   throw new Error('Not available in the demo.');
 }
 $('#demoBtn').addEventListener('click',()=>{DEMO=true;seed();TOKEN='demo';start();toast('Demo kitchen: sample data, nothing is saved')});

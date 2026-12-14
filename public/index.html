@@ -41,11 +41,13 @@ button{cursor:pointer}
 .pill{border:1px solid var(--gold2);background:none;border-radius:99px;padding:0 14px;min-height:44px;color:var(--gold);text-decoration:none;display:inline-flex;align-items:center}
 .cartbtn{background:var(--gold);color:#111;border:0;font-weight:700;gap:8px}
 .cartbtn span{background:#111;color:var(--gold);border-radius:99px;padding:0 8px;font-size:14px}
-@media(max-width:420px){.brand b{font-size:19px}#mineLink{display:none}}
+@media(max-width:520px){.brand b{display:none}#mineLink{display:none}}
 </style>
 <header class="top"><div class="wrap">
   <a class="brand" href="#top"><img src="icons/icon-192.png" alt=""><b>My Gifted Hands</b></a>
   <button class="pill" id="installBtn" hidden>Install</button>
+  <a class="pill" href="shop.html">Oils</a>
+  <a class="pill" href="tv.html">TV</a>
   <a class="pill" id="mineLink" href="order.html">My orders</a>
   <button class="pill cartbtn" id="cartBtn" aria-label="Open your order">Order <span id="cartCount">0</span></button>
 </div></header>

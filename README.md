@@ -1,3 +1,38 @@
+# Something Good KC — My Gifted Hands
+
+> Ordering app for My Gifted Hands Catering: soul food pop-up pre-orders and catering with Stripe pay, a kitchen dashboard, a hand-blended oils shop with built-in formula safety checks, and Something Good TV, a 24/7 YouTube channel. Cloudflare Workers + D1 + R2. Live at somethinggoodkc.vip.
+
+| Page | What |
+|---|---|
+| `/` | Food: pop-ups, Spicy Bowls, menu, catering, pay ahead |
+| `/shop.html` | Oils: 10 signature perfume oils, custom hair-oil builder, hair & body care, bespoke consultation |
+| `/tv.html` | Something Good TV: the client's YouTube videos in rotation, 24/7, same moment for every viewer |
+| `/order.html` | Order status and alerts |
+| `/kitchen.html` | Admin: orders, prep list, pop-ups, menu, customers, oils (batches, labels, formulas), TV lineup |
+
+## Deploy (GitHub → Cloudflare, automatic)
+Every push to `main` runs `.github/workflows/deploy.yml`, which updates the database tables and deploys the Worker.
+
+1. **Cloudflare:** create the database and bucket once:
+   `npx wrangler d1 create gifted-hands` (paste the `database_id` into `wrangler.toml`) and `npx wrangler r2 bucket create gifted-hands-files`.
+2. **Domain:** add `somethinggoodkc.vip` to your Cloudflare account (register or transfer it, or point its nameservers to Cloudflare). `wrangler.toml` already routes the domain and `www` to the Worker.
+3. **API token:** Cloudflare → My Profile → API Tokens → *Edit Cloudflare Workers* template, plus **D1: Edit** permission.
+4. **GitHub secrets** (repo → Settings → Secrets and variables → Actions): `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+5. **App secrets** (one time, from a terminal): `npx wrangler secret put` each of `ADMIN_TOKEN`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, `TWILIO_SID`, `TWILIO_TOKEN`, `VAPID_PRIVATE_JWK`.
+6. Push, or run the workflow by hand from the Actions tab.
+
+## Oils shop: safety rules the app enforces
+- **Ceilings:** every ingredient in `public/shop.json` has a max % in the finished product (`cap` for perfume oils, `hairCap` for hair oils). Starting values are conservative; replace them with the numbers on each supplier's IFRA certificate and SDS (Kitchen → Oils → Ingredient library). Formulas over a ceiling can't be saved or sold, and hair oils can't exceed 2% essential oil.
+- **Flash point:** each blend shows its lowest-flash-point ingredient. Record each batch's tested or supplier-certified flash point; the batch then shows its USPS class (≤60 °C flammable: ground only, limited quantity).
+- **Cure time:** perfume oils rest 14 days, hair oils 2 days; batches carry a "rests until" date.
+- **Labels and records:** batch numbers, INCI ingredients in descending order, warnings and an adverse-event contact. Fill in the business address and contact on the label before printing.
+- Not legal advice: confirm labeling, MoCRA and shipping requirements for your products.
+
+## Something Good TV
+Kitchen → TV: paste YouTube links, reorder, save. The channel loops the list around the clock, and every viewer sees the same video at the same moment. Videos must allow embedding.
+
+---
+
 # My Gifted Hands Catering — pop-up ordering PWA
 
 Advance ordering and payment for pop-up sales and catering, with no storefront needed.

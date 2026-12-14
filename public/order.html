@@ -46,7 +46,7 @@ const niceDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return 
 const niceTime=t=>{if(!t)return'';const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const id=new URLSearchParams(location.search).get('id');
-const STEPS=['paid','preparing','ready','done'],LABEL={pending:'Waiting for payment',paid:'Order received',preparing:'Cooking now',ready:'Ready!',done:'Picked up',cancelled:'Cancelled'};
+const STEPS=['paid','preparing','ready','done'],LABEL={pending:'Waiting for payment',paid:'Order received',preparing:'In the works',ready:'Ready!',done:'Picked up',cancelled:'Cancelled'};
 let api=null;
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
@@ -57,7 +57,7 @@ async function one(){
   const mine=store.get('mgh-orders',[]);if(!mine.some(x=>x.id===o.id)){mine.unshift({id:o.id,t:Date.now()});store.set('mgh-orders',mine.slice(0,30))}
   const at=STEPS.indexOf(o.status);
   $('#h').textContent=o.status==='ready'?`It's ready, ${o.name}!`:`Thanks, ${o.name}`;
-  const where=o.kind==='popup'?`<b>${esc(o.popup_title||'Pop-up')}</b><br>${esc(o.place||'')}${o.address?'<br>'+esc(o.address):''}<br>${esc(niceDate(o.event_date))} · pickup ${esc(niceTime(o.slot))}`
+  const where=o.kind==='shop'?`<b>Oils order · ${o.how==='Ship'?'Ships ground':'Pickup'}</b>${o.how!=='Ship'?`<br>${esc(o.popup_title||'Pop-up')}${o.place?' · '+esc(o.place):''}<br>${esc(niceDate(o.event_date))}`:''}<br><span class="mute">Hand-blended to order, then rested before it's ready.</span>`:o.kind==='popup'?`<b>${esc(o.popup_title||'Pop-up')}</b><br>${esc(o.place||'')}${o.address?'<br>'+esc(o.address):''}<br>${esc(niceDate(o.event_date))} · pickup ${esc(niceTime(o.slot))}`
     :`<b>Catering · ${esc(o.how)}</b><br>${esc(niceDate(o.event_date))}${o.event_time?' · '+esc(niceTime(o.event_time)):''}`;
   $('#out').innerHTML=`
     <div class="card ${o.status==='ready'?'ready':''}"><div class="big">${esc(LABEL[o.status]||o.status)}</div>

@@ -64,7 +64,7 @@ button{cursor:pointer}
   <div>
     <h1 class="script">Hand-blended oils</h1>
     <p>Perfume oils and custom hair oils from My Gifted Hands, mixed by hand in small batches from organic carriers and pure essential oils. Every batch rests before it reaches you, and every bottle carries its batch number.</p>
-    <div class="cta"><a class="a1" href="#fragrances">Signature fragrances</a><a class="a2" href="#hair">Build a hair oil</a></div>
+    <div class="cta"><a class="a1" href="#fragrances">Signature fragrances</a><a class="a2" href="#hair">Build a hair oil</a><a class="a2" href="#care">Hair &amp; body care</a></div>
     <ul class="facts"><li>10 signature blends</li><li>Perfume oils rest 14 days</li><li>Ground shipping in the US</li><li>Pickup at our pop-ups</li></ul>
   </div>
   <div class="vials" aria-hidden="true">
@@ -98,6 +98,20 @@ details .in{font-size:13px;color:var(--mute);display:grid;gap:6px}
   <p>Perfume oils, no alcohol. Each blend is 15% pure essential oils and absolutes in organic jojoba and fractionated coconut, rested 14 days so the notes settle together. <span id="sizeNote"></span></p>
   <p class="note" id="prevNote"></p>
   <div class="fgrid" id="sigs"></div>
+</div></section>
+
+<style>
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}
+.gc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.gc img{width:100%;aspect-ratio:5/4;object-fit:cover;display:block}
+.gc .in{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.gc h3{font-family:Cinzel,serif;font-size:19px;color:var(--gold)}
+.gc p{margin:0;color:var(--mute);font-size:15px}
+</style>
+<section class="sec" id="care" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2 class="script">Hair &amp; body care</h2>
+  <p>Ready-made favorites, made by hand in small batches.</p>
+  <div class="ggrid" id="goods"></div>
 </div></section>
 
 <style>
@@ -232,6 +246,13 @@ function renderSigs(){
     </article>`}).join('');
 }
 
+function renderGoods(){
+  const G=SHOP.goods||[];$('#care').hidden=!G.length;
+  $('#goods').innerHTML=G.map(g=>`<article class="gc">${g.img?`<img src="${esc(g.img)}" alt="${esc(g.name)}" loading="lazy">`:''}<div class="in"><h3>${esc(g.name)}</h3><p>${esc(g.desc)}</p>
+    ${g.ingredients?`<details><summary>Ingredients</summary><div class="in" style="padding:0">${esc(g.ingredients)}</div></details>`:''}
+    <div class="buy"><span><b>${money(g.price)}</b> <span class="note">${esc(g.size)}</span></span><button class="add" type="button" data-good="${esc(g.id)}">Add</button></div></div></article>`).join('');
+}
+
 /* ---------- hair builder ---------- */
 const H=()=>SHOP.hair;
 function hairCfg(){return{carriers:cfg.carriers,strength:cfg.strength,scent:cfg.kind==='sig'&&cfg.sig?{kind:'sig',id:cfg.sig}:cfg.kind==='eo'&&cfg.eos.length?{kind:'eo',ids:cfg.eos}:null}}
@@ -262,6 +283,7 @@ function lineInfo(l){
   if(l.t==='sig'){const s=SHOP.signatures.find(x=>x.id===l.id);return s&&{name:s.name,sub:SHOP.perfumeSize,price:s.price,cure:SHOP.cureDays.perfume}}
   if(l.t==='hair'){const c=l.cfg,sc=c.scent?.kind==='sig'?SHOP.signatures.find(x=>x.id===c.scent.id)?.name:c.scent?.ids?.map(id=>L[id]?.name).join(' + ');
     return{name:'Custom hair oil',sub:[c.carriers.map(id=>L[id]?.name).join(' + '),sc?`${sc} · ${H().strengths[c.strength][0]}`:'Unscented'].join(' · '),price:hairPrice(c),cure:SHOP.cureDays.hair}}
+  if(l.t==='good'){const g=(SHOP.goods||[]).find(x=>x.id===l.id);return g&&{name:g.name,sub:g.size,price:g.price,cure:g.cure||0}}
   if(l.t==='consult')return{name:SHOP.consult.name,sub:[l.love&&'Loves: '+l.love,l.avoid&&'Avoids: '+l.avoid].filter(Boolean).join(' · '),price:SHOP.consult.price,cure:0};
 }
 function renderBag(){
@@ -305,6 +327,7 @@ async function pay(){
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.sig)addLine({t:'sig',id:d.sig},t);
+  else if(d.good)addLine({t:'good',id:d.good},t);
   else if(d.car){const i=cfg.carriers.indexOf(d.car);if(i>=0){if(cfg.carriers.length>1)cfg.carriers.splice(i,1)}else if(cfg.carriers.length<H().maxCarriers)cfg.carriers.push(d.car);renderHair()}
   else if(d.kind){cfg.kind=d.kind;renderHair()}
   else if(d.eo){const i=cfg.eos.indexOf(d.eo);i>=0?cfg.eos.splice(i,1):cfg.eos.length<H().maxEos&&cfg.eos.push(d.eo);renderHair()}
@@ -335,7 +358,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serv
   $('#demoBar').hidden=!DEMO;$('#prevNote').textContent=DEMO?'Sample prices.':'';
   $('#consultDesc').textContent=SHOP.consult.desc;$('#consultPrice').textContent=money(SHOP.consult.price);
   bag=bag.filter(lineInfo);
-  renderSigs();renderHair();renderBag();
+  renderSigs();renderGoods();renderHair();renderBag();
 })();
 }
 </script>

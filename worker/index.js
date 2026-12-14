@@ -452,6 +452,7 @@ function validateShop(shop) {
     if (!c.ok) throw new Error(`${s.name}: ${c.issues.join('; ')}`);
     if (!(Number(s.price) > 0)) throw new Error(`${s.name}: needs a price.`);
   }
+  for (const g of shop.goods || []) if (!g.id || !g.name || !(Number(g.price) > 0)) throw new Error(`${g.name || 'A product'}: needs a name and price.`);
 }
 async function shopCheckout(req, env, url) {
   if (!env.STRIPE_SECRET) return bad('payments not set up', 503);
@@ -484,6 +485,10 @@ async function shopCheckout(req, env, url) {
       items.push({ id: 'hair', name: 'Custom hair oil', size: shop.hair.size, qty, kind: 'hair', formula, cure: shop.cureDays.hair,
         cents: Math.round((shop.hair.base + carriers.reduce((a, id) => a + (L[id].add || 0), 0)) * 100),
         opt: carriers.map(id => L[id].name).join(' + ') + ' · ' + scentName });
+    } else if (l.t === 'good') {
+      const g = (shop.goods || []).find(x => x.id === l.id);
+      if (!g || !(g.price > 0)) return bad('A product in your bag is no longer available.');
+      items.push({ id: g.id, name: g.name, size: g.size, qty, cents: Math.round(g.price * 100), kind: 'good' });
     } else if (l.t === 'consult') {
       const s = v => String(v || '').slice(0, 200);
       items.push({ id: 'consult', name: shop.consult.name, size: 'Session', qty: 1, cents: Math.round(shop.consult.price * 100), kind: 'consult',
