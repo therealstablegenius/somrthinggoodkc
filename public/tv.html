@@ -40,145 +40,35 @@ button{font:inherit;color:inherit;cursor:pointer}
 </div></header>
 
 <style>
-.stage{padding:18px 0 8px}
-.screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--gold2);box-shadow:0 20px 70px rgba(0,0,0,.6)}
-#player,#player iframe,#vid{position:absolute;inset:0;width:100%;height:100%;border:0}
-#vid{background:#000;object-fit:contain}
-.credit{color:var(--mute);font-size:13px;margin-top:6px}.credit a{color:var(--gold)}
-.bug{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.55);border:1px solid rgba(224,178,79,.6);border-radius:99px;padding:4px 10px 4px 6px;pointer-events:none}
-.bug img{width:24px;height:24px;border-radius:50%}
-.bug span{font-family:Playball,cursive;color:var(--gold);font-size:16px}
-.onair{position:absolute;left:14px;top:14px;background:var(--red);color:#fff;font-weight:700;font-size:13px;border-radius:6px;padding:3px 8px;letter-spacing:.04em}
-.onair::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;margin-right:6px;animation:blink 1.4s infinite}
-@keyframes blink{50%{opacity:.2}}
-.sound{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--gold);color:#111;border:0;border-radius:99px;min-height:52px;padding:0 22px;font-weight:700;font-size:17px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
-.slate{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,#1b2a7a,#07070a 70%)}
-.slate h2{font-family:Playball,cursive;font-weight:400;color:var(--gold);font-size:clamp(34px,6vw,64px)}
-.slate p{color:#cfd6ff;max-width:44ch;margin:8px auto 0}
-.now{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 0}
-.now .t{flex:1 1 260px}
-.now .t small{color:var(--gold);font-family:Cinzel,serif;font-size:13px;letter-spacing:.05em}
-.now h1{font-size:clamp(20px,3vw,28px);margin-top:2px}
-.bar{height:6px;background:#23232b;border-radius:99px;overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;background:var(--gold);width:0}
+.stage{padding-top:18px;padding-bottom:40px}
+.kick{font-family:Cinzel,serif;color:var(--gold);letter-spacing:.42em;font-size:12px;text-transform:uppercase;margin:6px 0 4px}
+.stage h1{font-family:Playball,cursive;font-weight:400;color:var(--gold);font-size:clamp(34px,5vw,54px);margin:0 0 4px}
+.tag{color:var(--mute);margin:0 0 16px}
+channel-player{--cp-accent:#e0b24f;--cp-bg:#000;--cp-card:#14141a;--cp-line:#2b2a26;--cp-ink:#f4efe4;--cp-mute:#b5ad9c;--cp-radius:14px;font-family:Lato,system-ui,sans-serif}
+channel-player::part(screen){border:1px solid #a77a22;box-shadow:0 20px 70px rgba(0,0,0,.6)}
+channel-player::part(bug){font-family:Playball,cursive;color:#e0b24f;font-size:16px;letter-spacing:0;border:1px solid rgba(224,178,79,.6)}
+channel-player::part(slate){background:radial-gradient(circle at 50% 40%,#1b2a7a,#07070a 70%)}
 </style>
 <main class="wrap stage">
-  <div class="screen">
-    <div id="player"></div>
-    <video id="vid" playsinline muted preload="auto" hidden></video>
-    <div class="slate" id="slate"><div><h2 id="slateT">Something Good TV</h2><p id="slateP">Loading the channel…</p></div></div>
-    <span class="onair" id="onair" hidden>ON AIR</span>
-    <div class="bug"><img src="icons/icon-192.png" alt=""><span>Something Good</span></div>
-    <button class="sound" id="soundBtn" type="button" hidden>Tap for sound</button>
-  </div>
-  <div class="now"><div class="t"><small>NOW PLAYING</small><h1 id="nowT">—</h1><div class="bar"><i id="nowBar"></i></div><div class="mute" id="nowTime" style="margin-top:4px"></div><div class="credit" id="nowCredit"></div></div></div>
+  <p class="kick">Something Good · Live around the clock</p>
+  <h1 id="chName">Something Good TV</h1>
+  <p class="tag" id="tagline"></p>
+  <channel-player id="cp" name="Something Good" logo="icons/icon-192.png" guide-rows="10"></channel-player>
 </main>
 
-<style>
-.guide{padding:8px 0 50px}
-.guide h2{font-family:Playball,cursive;font-weight:400;color:var(--gold);font-size:34px}
-.tag{color:var(--mute);margin:4px 0 14px}
-.rows{display:grid;gap:8px}
-.row{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.row.on{border-color:var(--gold);background:#1c170b}
-.row b{font-family:Cinzel,serif;color:var(--gold);font-size:15px}
-.row .d{color:var(--mute);font-size:13px}
-</style>
-<section class="wrap guide">
-  <h2>Up next</h2>
-  <p class="tag" id="tagline"></p>
-  <div class="rows" id="rows"></div>
-</section>
-
 <div style="display:flex;align-items:center;justify-content:center;gap:18px;padding:22px 16px 40px;color:#e0b24f;font-family:Cinzel,serif;font-size:12px;letter-spacing:.42em;text-transform:uppercase;text-align:center">Something Good · somethinggoodkc.vip</div>
-<script>
-{
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmtT=d=>d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
-const fmtDur=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
-let TV=null,list=[],player=null,cur=-1,demo=false,muted=true,ready=false,hasYT=false;const vid=document.getElementById('vid');
-
-// Seeded shuffle so every viewer sees the same order
-function order(items,shuffle,seed){
-  const a=items.map((x,i)=>({...x,dur:x.dur||600,_i:i}));
-  if(!shuffle)return a;let s=seed>>>0||1;const r=()=>(s=(s*1664525+1013904223)>>>0)/2**32;
-  for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
-}
-// The client's own videos stay spread evenly between discovered ones
-function mix(own,found){
-  if(!found.length)return own;if(!own.length)return found;
-  const out=[],k=Math.max(1,Math.round(found.length/own.length));let j=0;
-  own.forEach(o=>{out.push(o);for(let n=0;n<k&&j<found.length;n++)out.push(found[j++])});
-  while(j<found.length)out.push(found[j++]);return out;
-}
-// Where the channel is "right now": loop of total length since the epoch
-function position(at=Date.now()){
-  const total=list.reduce((a,x)=>a+x.dur,0);if(!total)return null;
-  let t=((at-Date.parse(TV.epoch))/1000)%total;if(t<0)t+=total;
-  for(let i=0;i<list.length;i++){if(t<list[i].dur)return{i,offset:t,total};t-=list[i].dur}
-  return{i:0,offset:0,total};
-}
-function renderGuide(){
-  const p=position();if(!p)return;
-  let start=Date.now()-p.offset*1000;const rows=[];
-  for(let k=0;k<Math.min(12,list.length*3);k++){const i=(p.i+k)%list.length,v=list[i];rows.push({v,start:new Date(start),on:k===0});start+=v.dur*1000}
-  $('#rows').innerHTML=rows.map(r=>`<div class="row ${r.on?'on':''}"><b>${r.on?'NOW':esc(fmtT(r.start))}</b><span>${esc(r.v.title||'Untitled')}</span><span class="d">${fmtDur(r.v.dur)}</span></div>`).join('');
-}
-function tick(){
-  const p=position();if(!p)return;const v=list[p.i];
-  $('#nowT').textContent=v.title||'Something Good TV';
-  $('#nowBar').style.width=(p.offset/v.dur*100).toFixed(1)+'%';
-  $('#nowTime').textContent=`${fmtDur(p.offset)} / ${fmtDur(v.dur)}`;
-  if(p.i!==tick.cred){tick.cred=p.i;$('#nowCredit').innerHTML=v.credit?`From ${esc(v.credit)} · ${v.licenseUrl?`<a href="${esc(v.licenseUrl)}" target="_blank" rel="noopener">${esc(v.license)}</a>`:esc(v.license||'')}${v.link?` · <a href="${esc(v.link)}" target="_blank" rel="noopener">Original ↗</a>`:''}`:''}
-  if(ready&&p.i!==cur)play();
-  if(p.i!==tick.last){tick.last=p.i;renderGuide()}
-}
-function skip(){ // a video that won't play: move the clock past it so the channel keeps going
-  const p=position();if(!p)return;TV.epoch=new Date(Date.parse(TV.epoch)-(list[p.i].dur-p.offset)*1000).toISOString();cur=-1;tick()}
-function play(){
-  const p=position();if(!p)return;const v=list[p.i];cur=p.i;
-  if(v.src==='ia'){
-    try{player&&player.pauseVideo()}catch(e){}$('#player').style.visibility='hidden';vid.hidden=false;
-    vid.muted=muted;vid.src=v.url;
-    vid.onloadedmetadata=()=>{const q=position();try{vid.currentTime=q&&q.i===p.i?q.offset:p.offset}catch(e){}vid.play().catch(()=>{})};
-  }else{
-    vid.pause();vid.removeAttribute('src');vid.hidden=true;$('#player').style.visibility='';
-    if(!player)return;player.loadVideoById({videoId:v.id,startSeconds:Math.floor(p.offset)});
-    if(muted)player.mute();else player.unMute();
-  }
-}
-vid.addEventListener('ended',()=>{cur=-1;tick()});
-vid.addEventListener('error',()=>{if(!vid.hidden&&vid.getAttribute('src'))skip()});
-function slate(t,p){$('#slate').hidden=false;$('#slateT').textContent=t;$('#slateP').textContent=p}
-
-function startYT(){
-  window.onYouTubeIframeAPIReady=()=>{
-    player=new YT.Player('player',{playerVars:{autoplay:1,mute:1,playsinline:1,controls:0,modestbranding:1,rel:0,disablekb:1,iv_load_policy:3},
-      events:{onReady:goLive,
-        onStateChange:e=>{if(e.data===YT.PlayerState.ENDED){cur=-1;tick()}},
-        onError:()=>{if(list[cur]?.src!=='ia')skip()}}});
-  };
-  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
-  s.onerror=()=>slate('Something Good TV','The channel plays on the live site. Here is today\'s lineup.');
-  document.head.append(s);
-  setTimeout(()=>{if(!ready&&!$('#slate').hidden)slate('Something Good TV','The channel plays on the live site. Here is today\'s lineup.')},6000);
-}
-$('#soundBtn').addEventListener('click',()=>{muted=false;vid.muted=false;if(!vid.hidden)vid.play().catch(()=>{});try{player.unMute();player.setVolume(100);if(vid.hidden)player.playVideo()}catch(e){}$('#soundBtn').hidden=true});
-function goLive(){ready=true;$('#slate').hidden=true;$('#onair').hidden=false;$('#soundBtn').hidden=false;play()}
-
-(async()=>{
-  const get=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;return r.json()};
-  try{TV=await get('api/tv')}catch(e){demo=true;TV=await get('tv.json')}
-  $('#tagline').textContent=TV.tagline||'';
-  const own=(TV.items||[]).map(x=>({...x,src:'yt'})),found=(TV.auto||[]).filter(x=>x.src==='ia'?x.url:x.id);
-  const live=own.length+found.length>0;hasYT=own.length>0||found.some(x=>x.src!=='ia');
-  list=live?mix(order(own,TV.shuffle,Date.parse(TV.epoch)/1000),order(found,true,Date.parse(TV.epoch)/1000+7)):order((TV.sample||[]).map(x=>({...x,id:''})),false,1);
-  if(!list.length){slate('Coming soon','New shows are on the way. Check back soon.');return}
-  renderGuide();tick();setInterval(tick,1000);
-  if(live){if(hasYT)startYT();else goLive()}
-  else slate('Something Good TV',demo?'Sample lineup. Once videos are added from the kitchen screen, they play here around the clock.':'Shows are being added. Check back soon.');
-})();
+<script type="module">
+import './channel-player.js';
+const cp=document.getElementById('cp');
+const show=d=>{document.getElementById('tagline').textContent=d.tagline||'';if(d.name)document.getElementById('chName').textContent=d.name};
+// Live site: her videos plus approved finds, re-checked every 5 minutes. Preview/offline: the bundled sample file.
+try{
+  const r=await fetch('api/tv',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
+  cp.channel={...d,emptyMessage:'Shows are being added. Check back soon.'};show(d);
+  setInterval(()=>cp.reload('api/tv'),300000);
+}catch(e){
+  const d=await (await fetch('tv.json')).json();
+  cp.channel={...d,emptyMessage:'Sample lineup. Once videos are added from the kitchen screen, they play here around the clock.'};show(d);
 }
 </script>
 </body>
