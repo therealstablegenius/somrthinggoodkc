@@ -272,7 +272,7 @@ main{padding:16px 0 80px}
   </div>
   <div class="card oc" style="display:grid;gap:10px;margin-top:14px">
     <h2 style="font-family:Cinzel,serif;color:var(--gold);font-size:18px">Video finder</h2>
-    <p class="mute" style="margin:0">About every 6 hours (whenever the channel is being watched) it finds cooking and culture videos that are allowed to be shown: public-domain and Creative Commons videos from the Internet Archive, plus YouTube videos whose owners allow embedding (needs a YouTube key, see Setup). Each one plays with its creator credited. Her own videos stay spread through the lineup. Remove anything with × and it never comes back.</p>
+    <p class="mute" style="margin:0">About every 6 hours (whenever the channel is being watched) it finds cooking and culture videos that are allowed to be shown: public-domain and Creative Commons videos from the Internet Archive, plus YouTube videos whose owners allow embedding (needs a YouTube key, see Setup). Each one plays with its creator credited. Her own videos stay spread through the lineup. New finds wait under "Waiting for approval" until you approve them (or turn on "Play new finds right away"). Remove anything with × and it never comes back.</p>
     <div style="display:flex;gap:14px;flex-wrap:wrap">
       <label class="pick" style="background:none;padding:0"><input type="checkbox" id="afOn"><span>Finder on</span></label>
       <label class="pick" style="background:none;padding:0"><input type="checkbox" id="afAuto"><span>Play new finds right away</span></label>
@@ -765,7 +765,7 @@ function renderAF(){
   $('#afPend').innerHTML=AF.pending.length?'<p style="margin:4px 0;color:var(--gold)">Waiting for approval</p><div class="tvl">'+AF.pending.slice(-40).reverse().map(x=>afRow(x,1)).join('')+'</div>':'';
   $('#afList').innerHTML=AF.items.slice().reverse().map(x=>afRow(x,0)).join('')||'<p class="mute">Nothing found yet.</p>';
 }
-async function loadAF(){if(DEMO){AF={settings:{on:true,auto:true,cooking:true,culture:true,max:150},items:[{key:'ia:demo',src:'ia',title:'Sample find: Classic cooking demonstration (1950s)',dur:840,cat:'cooking',credit:'Prelinger Archives',license:'Public domain',link:'https://archive.org'}],pending:[],last:null};return renderAF()}
+async function loadAF(){if(DEMO){AF={settings:{on:true,auto:false,cooking:true,culture:true,max:150},items:[{key:'ia:demo',src:'ia',title:'Sample find: Classic cooking demonstration (1950s)',dur:840,cat:'cooking',credit:'Prelinger Archives',license:'Public domain',link:'https://archive.org'}],pending:[],last:null};return renderAF()}
   try{AF=await api('tv/auto');renderAF()}catch(e){$('#afMsg').textContent=e.message}}
 ['afOn','afAuto','afCook','afCult'].forEach(id=>$('#'+id).addEventListener('change',async()=>{
   const b={on:$('#afOn').checked,auto:$('#afAuto').checked,cooking:$('#afCook').checked,culture:$('#afCult').checked};

@@ -8,7 +8,7 @@
 // Found videos go straight into the rotation when "auto" is on (default), or wait for approval when it's off.
 // Anything removed in the admin is blocked forever.
 
-const KEY = 'tv-auto.json';
+const KEY = 'tv-auto-v2.json'; // v1 held an unreviewed first run that was pulled; v2 starts clean with approval on
 export const TOPICS = {
   cooking: ['soul food cooking', 'southern cooking recipe', 'barbecue smoking ribs', 'cajun creole cooking', 'caribbean cooking',
     'west african cooking', 'baking from scratch', 'homemade desserts', 'cooking show', 'kitchen techniques'],
@@ -19,15 +19,22 @@ const IA_Q = {
   cooking: '(subject:(cooking OR cookery OR recipes OR food OR baking OR barbecue) OR title:(cooking OR recipe OR kitchen))',
   culture: '(subject:("african americans" OR "black history" OR jazz OR gospel OR "civil rights" OR blues) OR title:(jazz OR gospel OR "black history"))'
 };
-const BLOCK = /\b(prank|nsfw|sexy|sex|nude|drunk|fight|guns?|kill|murder|horror|scary|gore|politic\w*|trump|biden|election|pizzagate|conspiracy|occult|explicit|xxx|onlyfans|giveaway|crypto|scam|reaction|mukbang|full movie|s\d\de\d\d|episode \d+|tv show rip)\b/i;
+const BLOCK = /\b(rants?|sermons?|preach\w*|pastor|prophec\w*|revelation|end times|new world|illuminati|surveillance|vaccin\w*|ayurved\w*|cure|nwo|qanon|militia|extremis\w*|hate|racis\w*|nazi|klan|anderson|infowars|prank|nsfw|sexy|sex|nude|drunk|fight|guns?|kill|murder|horror|scary|gore|politic\w*|trump|biden|election|pizzagate|conspiracy|occult|explicit|xxx|onlyfans|giveaway|crypto|scam|reaction|mukbang|full movie|s\d\de\d\d|episode \d+|tv show rip)\b/i;
 const OK_LICENSE = u => /publicdomain|creativecommons\.org\/(licenses\/(by|by-sa|by-nd)\/|publicdomain)/i.test(u || '') && !/-nc|\/nc/i.test(u || '');
 const licName = u => /publicdomain/i.test(u) ? 'Public domain' : 'CC ' + ((u.match(/licenses\/([a-z-]+)\//i) || [])[1] || '').toUpperCase();
+
+// A find must actually be about the topic: its title or subjects have to name it.
+const ON_TOPIC = {
+  cooking: /\b(cook\w*|recipes?|kitchen|bak(e|ed|ing)|chef|food|meals?|bbq|barbecue|grill\w*|smok(ed|ing)|soul food|gumbo|jambalaya|cornbread|biscuits?|greens|ribs|brisket|fried chicken|catfish|pies?|cakes?|cobbler|desserts?|bread|soups?|stews?|cuisine|pork|chops|chicken|beef|shrimp|fish|rice|beans|mac (and|&) cheese|yams?|sweet potato\w*|collards?|oxtails?|wings|sauce|seasoning|dinner|breakfast|brunch)\b/i,
+  culture: /\b(jazz|gospel|blues|black history|african[- ]americans?|civil rights|harlem|negro leagues?|soul music|spirituals|juneteenth|kansas city|18th (and|&) vine|black (artists?|culture|music|families|communit\w+)|hbcus?)\b/i
+};
+export const onTopic = (cat, ...text) => ON_TOPIC[cat]?.test(text.filter(Boolean).join(' ')) || false;
 
 export async function loadAuto(env) {
   const o = await env.BUCKET.get(KEY);
   const d = o ? await o.json() : {};
   return {
-    settings: { on: true, auto: true, cooking: true, culture: true, max: 150, ...(d.settings || {}) },
+    settings: { on: true, auto: false, cooking: true, culture: true, max: 150, ...(d.settings || {}) },
     items: d.items || [], pending: d.pending || [], blocked: d.blocked || [], last: d.last || null, lockAt: d.lockAt || null
   };
 }
@@ -59,7 +66,8 @@ async function fromArchive(cat, seen, want) {
     const lic = md.licenseurl || d.licenseurl;
     if (!m || !OK_LICENSE(lic) || md.noindex === 'true' || m.is_dark) continue;
     const title = String(Array.isArray(md.title) ? md.title[0] : md.title || d.title || '').trim();
-    if (!title || BLOCK.test(title) || BLOCK.test(String(md.subject || ''))) continue;
+    const subj = [].concat(md.subject || []).join(' ');
+    if (!title || BLOCK.test(title) || BLOCK.test(subj) || BLOCK.test(String(md.description || '').slice(0, 600)) || !onTopic(cat, title, subj)) continue;
     const f = (m.files || []).filter(x => /\.mp4$/i.test(x.name) && !/\.ia\.mp4$/i.test(x.name) && x.source !== 'metadata')
       .sort((a, b) => (+a.size || 9e12) - (+b.size || 9e12))[0];
     const dur = durIA(f?.length || md.runtime);
@@ -93,7 +101,7 @@ async function fromYouTube(env, cat, seen, want, seed) {
       const dur = dur8601(cd.duration);
       if (!st.embeddable || st.privacyStatus !== 'public' || cd.contentRating?.ytRating === 'ytAgeRestricted' || sn.liveBroadcastContent !== 'none') continue;
       if (cd.regionRestriction?.blocked?.includes('US') || (cd.regionRestriction?.allowed && !cd.regionRestriction.allowed.includes('US'))) continue;
-      if (seen.has('yt:' + x.id) || BLOCK.test(sn.title || '') || dur < 180 || dur > 3 * 3600) continue;
+      if (seen.has('yt:' + x.id) || BLOCK.test(sn.title || '') || BLOCK.test((sn.description || '').slice(0, 400)) || !onTopic(cat, sn.title, (sn.tags || []).join(' ')) || dur < 180 || dur > 3 * 3600) continue;
       seen.add('yt:' + x.id);
       out.push({ key: 'yt:' + x.id, src: 'yt', id: x.id, title: String(sn.title).slice(0, 140), dur, cat,
         link: 'https://www.youtube.com/watch?v=' + x.id, credit: String(sn.channelTitle || '').slice(0, 80),
@@ -142,5 +150,5 @@ export async function maybeDiscover(env) {
 // Public view for the player: only what's needed to play and credit.
 export function publicAuto(d) {
   if (!d.settings.on) return [];
-  return d.items.map(({ key, src, id, url, title, dur, credit, license, licenseUrl, link }) => ({ key, src, id, url, title, dur, credit, license, licenseUrl, link }));
+  return d.items.filter(x => !BLOCK.test(x.title || '') && !BLOCK.test(x.credit || '')).map(({ key, src, id, url, title, dur, credit, license, licenseUrl, link }) => ({ key, src, id, url, title, dur, credit, license, licenseUrl, link }));
 }
