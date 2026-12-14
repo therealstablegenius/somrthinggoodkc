@@ -1,0 +1,14 @@
+{
+  "name": "My Channel",
+  "epoch": "2026-01-01T00:00:00Z",
+  "shuffle": false,
+  "items": [
+    { "youtube": "7nFrM4F_hs4", "title": "A YouTube video (owner must allow embedding)", "dur": 7753 },
+    { "url": "clip.mp4", "title": "A video file you host", "dur": 30 },
+    { "hls": "https://example.com/live/master.m3u8", "title": "An HLS stream", "dur": 3600 }
+  ],
+  "auto": [
+    { "url": "https://archive.org/download/EXAMPLE/EXAMPLE_512kb.mp4", "title": "A public-domain film", "dur": 600,
+      "credit": "Prelinger Archives", "license": "Public domain", "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "link": "https://archive.org/details/EXAMPLE" }
+  ]
+}

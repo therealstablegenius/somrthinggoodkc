@@ -1,0 +1,15 @@
+{
+  "name": "channel-player",
+  "version": "1.0.0",
+  "description": "Drop-in 24/7 live-TV channel player (YouTube, MP4, HLS on one shared clock) plus a license-safe video finder. No build step, no dependencies.",
+  "type": "module",
+  "main": "src/channel-player.js",
+  "exports": {
+    ".": "./src/channel-player.js",
+    "./finder": "./finder/finder.js"
+  },
+  "files": ["src", "finder", "examples", "README.md", "LICENSE"],
+  "keywords": ["iptv", "tv", "channel", "web-component", "youtube", "hls", "playout"],
+  "author": "therealstablegenius",
+  "license": "MIT"
+}

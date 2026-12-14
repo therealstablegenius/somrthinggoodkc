@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>channel-player demo</title>
+<style>body{margin:0;background:#0b0b0d;font-family:system-ui;padding:24px}main{max-width:960px;margin:auto}
+channel-player{--cp-accent:#e0b24f}</style>
+<script type="module" src="../src/channel-player.js"></script>
+</head><body><main>
+  <channel-player src="channel.json" name="My Channel" refresh="300"></channel-player>
+</main>
+<script>
+  document.querySelector('channel-player').addEventListener('change', e => console.log('now playing:', e.detail.item.title));
+</script>
+</body></html>
