@@ -1,5 +1,5 @@
 // Bump VERSION whenever app files change so phones pick up the update.
-const VERSION = 'mgh-v10';
+const VERSION = 'mgh-v11';
 const SHELL = ['./', 'manifest.webmanifest', 'blend.js', 'social.js', 'shop.json', 'tv.json', 'menu.json', 'hero.jpg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
