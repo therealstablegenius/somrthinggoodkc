@@ -13,10 +13,6 @@ directory = "./public"
 binding = "ASSETS"
 run_worker_first = ["/api/*", "/media/*", "/admin", "/admin/*", "/kitchen", "/kitchen.html"]
 
-# Something Good TV finds new cooking & culture videos every 6 hours
-[triggers]
-crons = ["17 */6 * * *"]
-
 [[d1_databases]]
 binding = "DB"
 database_name = "gifted-hands"

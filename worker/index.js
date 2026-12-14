@@ -1,7 +1,7 @@
 // My Gifted Hands Catering — API Worker (food pop-ups, oils shop, Something Good TV)
 import '../public/blend.js';
 const Blend = globalThis.Blend;
-import { discover, loadAuto, saveAuto, publicAuto } from './tvfind.js';
+import { discover, maybeDiscover, loadAuto, saveAuto, publicAuto } from './tvfind.js';
 // D1 (customers, orders) · R2 (menu, photos, receipts, exports) · Stripe Checkout · Twilio SMS · Web Push
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json', ...h } });
 const bad = (m, s = 400) => json({ error: m }, s);
@@ -36,7 +36,7 @@ export default {
       if (p === '/api/kitchen' && req.method === 'GET') return json(await kitchenState(env), 200, { 'cache-control': 'no-cache' });
       if (p === '/api/shop' && req.method === 'GET') return json(await getShop(env, url), 200, { 'cache-control': 'no-cache' });
       if (p === '/api/shop/checkout' && req.method === 'POST') return shopCheckout(req, env, url);
-      if (p === '/api/tv' && req.method === 'GET') return json(await getTv(env, url), 200, { 'cache-control': 'no-cache' });
+      if (p === '/api/tv' && req.method === 'GET') { ctx.waitUntil(maybeDiscover(env).catch(e => console.error('tv discover', e))); return json(await getTv(env, url), 200, { 'cache-control': 'no-cache' }); }
       if (p === '/api/checkout' && req.method === 'POST') return checkout(req, env, url);
       if (p === '/api/stripe-webhook' && req.method === 'POST') return stripeWebhook(req, env, ctx, url);
       let m;

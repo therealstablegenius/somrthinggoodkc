@@ -28,7 +28,7 @@ export async function loadAuto(env) {
   const d = o ? await o.json() : {};
   return {
     settings: { on: true, auto: true, cooking: true, culture: true, max: 150, ...(d.settings || {}) },
-    items: d.items || [], pending: d.pending || [], blocked: d.blocked || [], last: d.last || null
+    items: d.items || [], pending: d.pending || [], blocked: d.blocked || [], last: d.last || null, lockAt: d.lockAt || null
   };
 }
 export async function saveAuto(env, d) {
@@ -122,6 +122,17 @@ export async function discover(env) {
   d.last = { at: stamp, found: found.length, youtube: !!env.YOUTUBE_API_KEY, errors: errors.slice(0, 3) };
   await saveAuto(env, d);
   return d;
+}
+
+// No cron slot needed: the TV page's own visits start a search when the last one is over 6 hours old.
+// A lock in R2 keeps two visitors from starting it at once.
+export async function maybeDiscover(env) {
+  const d = await loadAuto(env);
+  if (!d.settings.on) return;
+  const last = Date.parse(d.last?.at || 0), lock = Date.parse(d.lockAt || 0), now = Date.now();
+  if (now - last < 6 * 36e5 || now - lock < 10 * 6e4) return;
+  d.lockAt = new Date().toISOString(); await saveAuto(env, d);
+  await discover(env);
 }
 
 // Public view for the player: only what's needed to play and credit.
