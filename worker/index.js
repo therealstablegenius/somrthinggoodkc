@@ -29,6 +29,7 @@ export default {
       }
       if (p.startsWith('/media/')) return media(env, p.slice(7));
       if (p === '/api/popups') return json(await publicPopups(env));
+      if (p === '/api/board') return json(await board(env), 200, { 'cache-control': 'no-store' });
       if (p === '/api/social' && req.method === 'GET') {
         const o = await env.BUCKET.get('social.json');
         return json(o ? await o.json() : { posts: [] }, 200, { 'cache-control': 'public, max-age=60' });
@@ -130,9 +131,10 @@ async function setupStatus(env) {
     secrets: {
       ADMIN_PASSWORD: has('ADMIN_PASSWORD'), ADMIN_TOKEN: has('ADMIN_TOKEN'), STRIPE_SECRET: has('STRIPE_SECRET'),
       STRIPE_WEBHOOK_SECRET: has('STRIPE_WEBHOOK_SECRET'), TWILIO_SID: has('TWILIO_SID'), TWILIO_TOKEN: has('TWILIO_TOKEN'),
-      VAPID_PRIVATE_JWK: has('VAPID_PRIVATE_JWK'), YOUTUBE_API_KEY: has('YOUTUBE_API_KEY')
+      VAPID_PRIVATE_JWK: has('VAPID_PRIVATE_JWK'), YOUTUBE_API_KEY: has('YOUTUBE_API_KEY'), RESEND_API_KEY: has('RESEND_API_KEY')
     },
-    vars: { TWILIO_FROM: has('TWILIO_FROM'), OWNER_PHONE: has('OWNER_PHONE'), VAPID_PUBLIC: has('VAPID_PUBLIC') },
+    vars: { TWILIO_FROM: has('TWILIO_FROM'), OWNER_PHONE: has('OWNER_PHONE'), OWNER_EMAIL: has('OWNER_EMAIL'), VAPID_PUBLIC: has('VAPID_PUBLIC') },
+    adminAlertDevices: (await env.DB.prepare('SELECT COUNT(*) n FROM admin_push').first())?.n || 0,
     stripeMode: env.STRIPE_SECRET ? (env.STRIPE_SECRET.startsWith('sk_live') || env.STRIPE_SECRET.startsWith('rk_live') ? 'live' : 'test') : null,
     weakPassword: !!env.ADMIN_PASSWORD && env.ADMIN_PASSWORD.length < 14,
     logins
@@ -269,7 +271,7 @@ async function stripeWebhook(req, env, ctx, url) {
   const ev = JSON.parse(body);
   if (ev.type === 'checkout.session.completed' && ev.data.object.payment_status === 'paid') {
     const id = ev.data.object.metadata?.order_id;
-    const o = await env.DB.prepare('SELECT o.*, c.name, c.phone, c.sms_ok FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.id=?').bind(id).first();
+    const o = await env.DB.prepare('SELECT o.*, c.name, c.phone, c.sms_ok, p.title AS popup_title FROM orders o JOIN customers c ON c.id=o.customer_id LEFT JOIN popups p ON p.id=o.popup_id WHERE o.id=?').bind(id).first();
     if (o && o.status === 'pending') {
       const t = now();
       const sh = ev.data.object.collected_information?.shipping_details || ev.data.object.shipping_details;
@@ -283,8 +285,8 @@ async function stripeWebhook(req, env, ctx, url) {
       ]);
       ctx.waitUntil(Promise.all([
         env.BUCKET.put(`receipts/${t.slice(0, 7)}/${id}.json`, JSON.stringify({ ...o, status: 'paid', paid_at: t, stripe: ev.data.object.id }), { httpMetadata: { contentType: 'application/json' } }),
-        sms(env, env.OWNER_PHONE, `New paid ${o.kind} order from ${o.name}: $${(o.total_cents / 100).toFixed(2)}. ${o.how}${o.event_date ? ' ' + o.event_date : ''}${o.slot ? ' at ' + o.slot : ''}. Open the kitchen screen.`),
-        o.sms_ok ? sms(env, o.phone, `${env.BUSINESS_NAME}: thanks ${o.name.split(' ')[0]}, your order is in. We'll text you when it's ready. Reply STOP to opt out.`) : null
+        alertKitchen(env, { ...o, address: sh?.address ? [sh.name, sh.address.line1, sh.address.city].filter(Boolean).join(', ') : o.address }, url).catch(e => console.error('alert', e)),
+        o.sms_ok ? sms(env, o.phone, `${env.BUSINESS_NAME}: thanks ${o.name.split(' ')[0]}, order ${orderNo(id)} is in. We'll text you when it's ready. Reply STOP to opt out.`) : null
       ]));
     }
   }
@@ -305,7 +307,45 @@ async function verifyStripe(payload, header, secret) {
 async function orderStatus(env, id) {
   const o = await env.DB.prepare('SELECT o.id,o.kind,o.slot,o.items,o.total_cents,o.status,o.how,o.event_date,o.event_time,o.created,o.updated,c.name,p.title AS popup_title,p.place,p.address FROM orders o JOIN customers c ON c.id=o.customer_id LEFT JOIN popups p ON p.id=o.popup_id WHERE o.id=?').bind(id).first();
   if (!o) return bad('not found', 404);
-  return json({ ...o, items: JSON.parse(o.items), name: o.name.split(' ')[0] });
+  return json({ ...o, number: orderNo(o.id), items: JSON.parse(o.items), name: o.name.split(' ')[0] });
+}
+
+// ---------- order numbers & kitchen alerts ----------
+export const orderNo = id => 'GH-' + String(id).replace(/-/g, '').slice(0, 4).toUpperCase();
+const itemLine = i => `${i.qty} × ${i.name}${[i.size !== 'Bowl' && i.size, i.opt].filter(Boolean).length ? ' (' + [i.size !== 'Bowl' && i.size, i.opt].filter(Boolean).join(', ') + ')' : ''}`;
+// A paid order reaches the kitchen three ways: a text to OWNER_PHONE, an email to OWNER_EMAIL, and a push to every admin device that turned on alerts.
+async function alertKitchen(env, o, url) {
+  const items = (typeof o.items === 'string' ? JSON.parse(o.items) : o.items) || [];
+  const no = orderNo(o.id), total = '$' + (o.total_cents / 100).toFixed(2);
+  const when = [o.popup_title, o.event_date, o.slot && 'at ' + o.slot].filter(Boolean).join(' ');
+  const kind = o.kind === 'shop' ? 'oils' : o.kind === 'catering' ? 'catering' : 'food';
+  const admin = new URL('/admin', url).href;
+  const short = `New ${kind} order ${no} from ${o.name}: ${total}. ${items.map(itemLine).join(', ').slice(0, 220)}${when ? '. ' + when : ''}${o.how ? ' · ' + o.how : ''}`;
+  const jobs = [sms(env, env.OWNER_PHONE, short + `\n${admin}`)];
+  if (env.OWNER_EMAIL && env.RESEND_API_KEY) {
+    const rows = items.map(i => `<tr><td style="padding:4px 10px 4px 0">${esc(itemLine(i))}</td></tr>`).join('');
+    jobs.push(fetch('https://api.resend.com/emails', {
+      method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        from: env.EMAIL_FROM || `${env.BUSINESS_NAME} <orders@somethinggoodkc.vip>`, to: env.OWNER_EMAIL.split(',').map(s => s.trim()),
+        subject: `New ${kind} order ${no} · ${o.name} · ${total}`,
+        html: `<div style="font-family:system-ui,sans-serif;font-size:15px"><h2 style="margin:0 0 6px">Order ${no}</h2><p style="margin:0 0 10px"><b>${esc(o.name)}</b>${o.phone ? ' · ' + esc(o.phone) : ''}<br>${esc([o.how, when].filter(Boolean).join(' · '))}${o.address ? '<br>' + esc(o.address) : ''}</p><table>${rows}</table>${o.notes ? `<p><b>Note:</b> ${esc(o.notes)}</p>` : ''}<p><b>${total} paid</b></p><p><a href="${admin}">Open the kitchen</a></p></div>`,
+        text: short + '\n' + admin
+      })
+    }).then(r => r.ok || console.error('email', r.status)).catch(e => console.error('email', e)));
+  }
+  const subs = (await env.DB.prepare('SELECT sub FROM admin_push').all()).results;
+  for (const s of subs) jobs.push(notify(env, JSON.parse(s.sub), { title: `New order ${no} · ${total}`, body: `${o.name}: ${items.map(itemLine).join(', ')}`.slice(0, 180), url: '/admin' })
+    .then(ok => ok || env.DB.prepare('DELETE FROM admin_push WHERE sub=?').bind(s.sub).run()).catch(() => {}));
+  return Promise.allSettled(jobs);
+}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Pickup board: order numbers and stage only (no names, no money), for a TV at the pop-up.
+async function board(env) {
+  const since = new Date(Date.now() - 12 * 36e5).toISOString();
+  const r = await env.DB.prepare("SELECT id, status, updated FROM orders WHERE status IN ('paid','preparing','ready') AND kind != 'shop' AND updated > ? ORDER BY updated ASC LIMIT 200").bind(since).all();
+  return r.results.map(o => ({ number: orderNo(o.id), status: o.status }));
 }
 
 // ---------- pop-ups ----------
@@ -461,6 +501,19 @@ async function admin(req, env, url, path, ctx) {
     await env.DB.prepare('UPDATE batches SET fp=COALESCE(?,fp), ifra_ref=COALESCE(?,ifra_ref), lots=COALESCE(?,lots), status=COALESCE(?,status), notes=COALESCE(?,notes) WHERE id=?')
       .bind(b.fp === '' || b.fp == null ? null : Number(b.fp), b.ifra ?? null, b.lots ?? null, st, b.notes ?? null, m[1]).run();
     return json({ ok: true });
+  }
+  if (path === 'alerts' && M === 'POST') {
+    const { sub } = await req.json();
+    if (!sub?.endpoint?.startsWith('https://')) return bad('bad subscription');
+    await env.DB.prepare('INSERT OR REPLACE INTO admin_push (endpoint, sub, created) VALUES (?,?,?)').bind(sub.endpoint, JSON.stringify(sub), now()).run();
+    return json({ ok: true });
+  }
+  if (path === 'alerts' && M === 'DELETE') {
+    const { endpoint } = await req.json(); await env.DB.prepare('DELETE FROM admin_push WHERE endpoint=?').bind(String(endpoint || '')).run(); return json({ ok: true });
+  }
+  if (path === 'alerts/test' && M === 'POST') {
+    const r = await alertKitchen(env, { id: '0000test', name: 'Test Customer', phone: '', kind: 'popup', how: 'Pickup', total_cents: 1300, items: [{ qty: 1, name: 'Spicy Bowl', size: 'Sausage', opt: 'Spicy' }] }, url);
+    return json({ ok: true, sent: r.map(x => x.status === 'fulfilled' && x.value !== false) });
   }
   if (path === 'tv/auto' && M === 'GET') return json(await loadAuto(env));
   if (path === 'tv/auto' && M === 'PUT') {

@@ -60,9 +60,10 @@ async function one(){
   const where=o.kind==='shop'?`<b>Oils order · ${o.how==='Ship'?'Ships ground':'Pickup'}</b>${o.how!=='Ship'?`<br>${esc(o.popup_title||'Pop-up')}${o.place?' · '+esc(o.place):''}<br>${esc(niceDate(o.event_date))}`:''}<br><span class="mute">Hand-blended to order, then rested before it's ready.</span>`:o.kind==='popup'?`<b>${esc(o.popup_title||'Pop-up')}</b><br>${esc(o.place||'')}${o.address?'<br>'+esc(o.address):''}<br>${esc(niceDate(o.event_date))} · pickup ${esc(niceTime(o.slot))}`
     :`<b>Catering · ${esc(o.how)}</b><br>${esc(niceDate(o.event_date))}${o.event_time?' · '+esc(niceTime(o.event_time)):''}`;
   $('#out').innerHTML=`
-    <div class="card ${o.status==='ready'?'ready':''}"><div class="big">${esc(LABEL[o.status]||o.status)}</div>
+    <div class="card ${o.status==='ready'?'ready':''}">${o.number?`<div style="font-family:Cinzel,serif;letter-spacing:.2em;font-size:12px;color:var(--mute)">ORDER NUMBER</div><div style="font-family:Cinzel,serif;font-size:34px;color:var(--gold);line-height:1.1;margin-bottom:6px">${esc(o.number)}</div>`:''}<div class="big">${esc(LABEL[o.status]||o.status)}</div>
       ${o.status!=='cancelled'&&o.status!=='pending'?`<div class="track">${STEPS.map((s,i)=>`<div class="${i<=at?'on':''}"></div>`).join('')}</div><div class="labels"><span>Received</span><span>Cooking</span><span>Ready</span><span>Picked up</span></div>`:''}
       ${o.status==='pending'?'<p class="mute">If you just paid, this updates in a moment.</p>':''}
+      ${o.kind!=='shop'&&['paid','preparing','ready'].includes(o.status)?'<p class="mute" style="margin:8px 0 0">Show this number at pickup. It lights up on the pickup board when it\'s ready.</p>':''}
     </div>
     <div class="card">${where}</div>
     <div class="card">${o.items.map(i=>`<div class="li"><span>${i.qty} × ${esc(i.name)} <span class="mute">(${esc([i.size!=='Bowl'&&i.size,i.opt].filter(Boolean).join(' · '))})</span></span><span>${money(i.cents*i.qty)}</span></div>`).join('')}

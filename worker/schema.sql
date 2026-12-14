@@ -89,3 +89,9 @@ CREATE TABLE IF NOT EXISTS admin_logins (
   agent TEXT
 );
 CREATE INDEX IF NOT EXISTS admin_logins_ip_at ON admin_logins (ip, at);
+
+CREATE TABLE IF NOT EXISTS admin_push (
+  endpoint TEXT PRIMARY KEY,
+  sub TEXT NOT NULL,
+  created TEXT NOT NULL
+);

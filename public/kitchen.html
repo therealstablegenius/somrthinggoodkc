@@ -114,7 +114,19 @@ main{padding:16px 0 80px}
     <label>Pop-up<select id="oPop"><option value="">All pop-ups &amp; catering</option></select></label>
     <label>Show<select id="oStatus"><option value="active">Active (to cook / pick up)</option><option value="done">Picked up</option><option value="cancelled">Cancelled</option><option value="">Everything paid</option></select></label>
     <button id="oRefresh" type="button">Refresh</button>
+    <button id="alertOn" type="button" class="b">Turn on order alerts</button>
+    <a href="/board.html" target="_blank" rel="noopener" style="align-self:center">Pickup board (TV) ↗</a>
   </div>
+  <div id="newOrder" class="card" hidden style="border-color:var(--gold);background:#1c170b;margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between"><b id="newOrderT"></b><button type="button" id="newOrderX">Got it</button></div>
+  <style>
+  .stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+  @media(max-width:860px){.stages{grid-template-columns:1fr}}
+  .stage h3{font-family:Cinzel,serif;font-size:14px;letter-spacing:.14em;margin:0 0 8px;display:flex;justify-content:space-between}
+  .stage.paid h3{color:var(--mute)}.stage.preparing h3{color:var(--gold)}.stage.ready h3{color:#7ee2a0}
+  .stage .olist{display:grid;gap:10px}
+  .ordno{font-family:Cinzel,serif;font-size:18px;color:var(--gold)}
+  .steps4{display:flex;gap:4px;margin:6px 0}.steps4 i{flex:1;height:5px;border-radius:9px;background:var(--line)}.steps4 i.on{background:var(--gold)}
+  </style>
   <div class="prep" id="prep" hidden></div>
   <div class="olist" id="oList"></div>
 </section>
@@ -317,6 +329,7 @@ main{padding:16px 0 80px}
   <p class="mute" style="margin:0">Everything needed to run the site, set secrets and keep the kitchen locked. Only signed-in admins see this page.</p>
 
   <h3>1 · Status</h3>
+  <p style="margin:0 0 8px"><button type="button" class="b" id="testAlert">Send a test order alert</button> <span class="mute" id="testAlertMsg"></span></p>
   <div id="setupWarn"></div>
   <div class="chk" id="setupChk"><div>Checking…</div></div>
 
@@ -338,11 +351,12 @@ main{padding:16px 0 80px}
     <tr><td><code>STRIPE_SECRET</code></td><td>Takes card payments</td><td><a href="https://dashboard.stripe.com/apikeys" target="_blank" rel="noopener">Stripe → API keys ↗</a> (start with <code>sk_test_</code>, switch to live when ready)</td></tr>
     <tr><td><code>STRIPE_WEBHOOK_SECRET</code></td><td>Confirms paid orders</td><td><a href="https://dashboard.stripe.com/webhooks" target="_blank" rel="noopener">Stripe → Webhooks ↗</a>: add endpoint <code>https://somethinggoodkc.vip/api/stripe-webhook</code>, event <code>checkout.session.completed</code>, copy the <code>whsec_…</code> signing secret</td></tr>
     <tr><td><code>TWILIO_SID</code>, <code>TWILIO_TOKEN</code></td><td>"Order ready" texts</td><td><a href="https://console.twilio.com" target="_blank" rel="noopener">Twilio console ↗</a> (Account Info)</td></tr>
+    <tr><td><code>RESEND_API_KEY</code></td><td>Emails each new order to <code>OWNER_EMAIL</code></td><td><a href="https://resend.com/api-keys" target="_blank" rel="noopener">Resend → API keys ↗</a> (free tier). Add and verify the domain somethinggoodkc.vip under Resend → Domains so emails come from orders@somethinggoodkc.vip</td></tr>
     <tr><td><code>VAPID_PRIVATE_JWK</code></td><td>Phone push alerts</td><td>Run <code>npm run vapid</code> once; the public half goes in <code>VAPID_PUBLIC</code></td></tr>
     <tr><td><code>YOUTUBE_API_KEY</code></td><td>Lets the TV video finder search YouTube (Internet Archive works without it)</td><td><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud → YouTube Data API v3 ↗</a>: Enable, then Credentials → Create API key, and restrict it to YouTube Data API v3</td></tr>
     <tr><td><code>ADMIN_TOKEN</code></td><td>Optional: lets scripts call the admin API</td><td>Generate above; never needed for normal sign-in</td></tr>
   </tbody></table>
-  <p class="mute">Plain settings (not secret) go under the same page as <b>Text</b> variables: <code>TWILIO_FROM</code> (your Twilio number, +1…), <code>OWNER_PHONE</code> (chef's cell for new-order texts), <code>VAPID_PUBLIC</code>.</p>
+  <p class="mute">Plain settings (not secret) go under the same page as <b>Text</b> variables: <code>TWILIO_FROM</code> (your Twilio number, +1…), <code>OWNER_PHONE</code> (cell for new-order texts), <code>OWNER_EMAIL</code> (inbox for new-order emails; separate several with commas), <code>VAPID_PUBLIC</code>.</p>
   <div class="warn">Never text, email or screenshot a secret. Invite helpers to Stripe and Cloudflare as their own users instead of sharing logins.</div>
 
   <h3>4 · Deploys (GitHub → Cloudflare)</h3>
@@ -358,7 +372,8 @@ main{padding:16px 0 80px}
     <li><b>Sold out</b>: Menu tab → tap Sold out on an item. It saves instantly.</li>
     <li><b>New item</b>: Menu → Quick add, or Duplicate a similar item and edit it.</li>
     <li><b>Pop-ups</b>: Pop-ups tab → set the date, place, pickup slots and order cutoff.</li>
-    <li><b>Orders</b>: move each order to Preparing, then Ready. Ready texts and pushes the customer.</li>
+    <li><b>Orders</b>: new paid orders land in <b>Received</b> and the kitchen gets a text, an email and a phone alert. Tap <b>Start cooking</b>, then <b>Ready</b> (texts and pushes the customer), then <b>Picked up</b>. Press <b>Turn on order alerts</b> once on each phone or tablet the kitchen uses.</li>
+    <li><b>Pickup board</b>: open <a href="/board.html" target="_blank" rel="noopener">somethinggoodkc.vip/board.html</a> on a TV at the pop-up and press Full screen. It shows order numbers only (no names or money): Received, Cooking, and Ready, with a chime when an order is ready.</li>
     <li><b>Oils</b>: made-to-order queue, batch log with flash point and cure date, labels.</li>
     <li><b>TV</b>: paste the client's YouTube links. They play in rotation around the clock. The Video finder adds cooking and culture videos about every 6 hours; remove any with ×.</li>
     <li><b>Social</b>: paste public post links from TikTok, Instagram, Facebook, X, YouTube or Threads for the love wall. Real posts only.</li>
@@ -432,7 +447,9 @@ $('#kMsgSave').addEventListener('click',()=>saveK({open:KST.open,message:$('#kMs
 async function stats(){try{const s=await api('stats');$('#sActive').textContent=s.active;$('#sCust').textContent=s.customers;$('#sSales').textContent=money(s.sales30)}catch(e){}}
 
 /* ---------- orders ---------- */
-const NEXT={paid:['preparing','Start cooking','b'],preparing:['ready','Ready — alert customer','gr'],ready:['done','Picked up','g']};
+const NEXT={paid:['preparing','▶ Start cooking','b'],preparing:['ready','✓ Ready — alert customer','gr'],ready:['done','Picked up','g']};
+const STAGE={pending:'Awaiting payment',paid:'Received',preparing:'Cooking',ready:'Ready',done:'Picked up',cancelled:'Cancelled'};
+const ordNo=id=>'GH-'+String(id).replace(/-/g,'').slice(0,4).toUpperCase();
 async function loadOrders(){
   const pop=$('#oPop').value,st=$('#oStatus').value;
   try{ORDERS=await api(`orders?status=${encodeURIComponent(st)}${pop?'&popup='+encodeURIComponent(pop):''}`)}catch(e){return toast(e.message,1)}
@@ -447,18 +464,24 @@ function renderOrders(){
     $('#prep').hidden=false;
     $('#prep').innerHTML=`<h3>Prep list · ${ORDERS.length} orders</h3>${rows.map(([k,n])=>`<div class="prow"><span>${esc(k)}</span><b>${n}</b></div>`).join('')||'<p class="mute">No orders yet.</p>'}`;
   }else $('#prep').hidden=true;
-  $('#oList').innerHTML=ORDERS.length?ORDERS.map(o=>{const n=NEXT[o.status];return`
+  const card=o=>{const n=NEXT[o.status],at=['paid','preparing','ready','done'].indexOf(o.status);return`
     <article class="card ord ${esc(o.status)}">
-      <div class="hd"><span class="t">${o.slot?esc(niceTime(o.slot)):esc(niceDate(o.event_date))}</span><span class="chip">${esc(o.status)}</span></div>
+      <div class="hd"><span class="ordno">${esc(ordNo(o.id))}</span><span class="t">${o.slot?esc(niceTime(o.slot)):esc(niceDate(o.event_date))}</span><span class="chip">${esc(STAGE[o.status]||o.status)}</span></div>
+      ${at>=0?`<div class="steps4">${[0,1,2,3].map(i=>`<i class="${i<=at?'on':''}"></i>`).join('')}</div>`:''}
       <div><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}">${esc(fmtPhone(o.phone))}</a></div>
       <div class="mute">${o.kind==='shop'?`Oils order · ${o.how==='Ship'?'Ship':'Pickup · '+esc(o.popup_title||'pop-up')+' · '+esc(niceDate(o.event_date))}`:o.kind==='popup'?esc(o.popup_title||'Pop-up')+' · '+esc(niceDate(o.event_date)):`Catering · ${esc(o.how)} · ${esc(niceDate(o.event_date))} ${esc(niceTime(o.event_time))}${o.guests?' · '+o.guests+' guests':''}`}${o.address?'<br>'+esc(o.address):''}</div>
-      <ul>${o.items.map(i=>`<li>${i.qty} × ${esc(i.name)} <span class="mute">(${esc([i.size!=='Bowl'&&i.size,i.opt].filter(Boolean).join(' · '))})</span></li>`).join('')}</ul>
+      <ul>${o.items.map(i=>`<li>${i.qty} × ${esc(i.name)}${[i.size!=='Bowl'&&i.size,i.opt].filter(Boolean).length?` <span class="mute">(${esc([i.size!=='Bowl'&&i.size,i.opt].filter(Boolean).join(' · '))})</span>`:''}</li>`).join('')}</ul>
       ${o.notes?`<div style="background:var(--card2);border-radius:8px;padding:8px"><b>Note:</b> ${esc(o.notes)}</div>`:''}
-      <div class="mute">${money(o.total_cents)} paid · #${esc(o.id.slice(0,8).toUpperCase())} · alerts: ${o.sms_ok?'text':''}${o.sms_ok&&o.push?' + ':''}${o.push?'push':''}${!o.sms_ok&&!o.push?'none':''}</div>
+      <div class="mute">${money(o.total_cents)} paid · alerts: ${o.sms_ok?'text':''}${o.sms_ok&&o.push?' + ':''}${o.push?'push':''}${!o.sms_ok&&!o.push?'none':''}</div>
       <div class="acts">${n?`<button class="${n[2]}" type="button" data-st="${esc(o.id)}" data-to="${n[0]}">${n[1]}</button>`:''}
         ${['paid','preparing'].includes(o.status)?`<button class="r" type="button" data-st="${esc(o.id)}" data-to="cancelled">Cancel</button>`:''}
         ${o.status==='ready'?`<button type="button" data-st="${esc(o.id)}" data-to="ready">Re-send alert</button>`:''}</div>
-    </article>`}).join(''):'<p class="mute">No orders here yet.</p>';
+    </article>`};
+  if($('#oStatus').value==='active'){
+    $('#oList').className='stages';
+    $('#oList').innerHTML=[['paid','⇩ Received'],['preparing','♨ Cooking'],['ready','✓ Ready for pickup']].map(([s,t])=>{const L=ORDERS.filter(o=>o.status===s);
+      return `<section class="stage ${s}"><h3><span>${t}</span><span>${L.length}</span></h3><div class="olist">${L.map(card).join('')||'<p class="mute">None right now.</p>'}</div></section>`}).join('');
+  }else{$('#oList').className='olist';$('#oList').innerHTML=ORDERS.length?ORDERS.map(card).join(''):'<p class="mute">No orders here yet.</p>'}
 }
 $('#oList').addEventListener('click',async e=>{
   const b=e.target.closest('[data-st]');if(!b)return;
@@ -471,7 +494,38 @@ $('#oList').addEventListener('click',async e=>{
   }catch(err){toast(err.message,1);b.disabled=false}
 });
 $('#oPop').addEventListener('change',loadOrders);$('#oStatus').addEventListener('change',loadOrders);$('#oRefresh').addEventListener('click',loadOrders);
-setInterval(()=>{if(TOKEN&&view==='orders'&&!document.hidden)loadOrders()},30000);
+/* ---------- new-order alerts (while this page is open, plus phone push when turned on) ---------- */
+let SEEN=null;const baseTitle=document.title;
+function chime(){try{const a=new AudioContext();[0,.25,.5].forEach((t,i)=>{const o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=[660,880,990][i];g.gain.setValueAtTime(.001,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.35,a.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.35);o.start(a.currentTime+t);o.stop(a.currentTime+t+.4)})}catch(e){}}
+async function watchOrders(){
+  if(!TOKEN||DEMO)return;
+  let L;try{L=await api('orders?status=active')}catch(e){return}
+  const fresh=L.filter(o=>o.status==='paid'&&SEEN&&!SEEN.has(o.id));
+  SEEN=new Set(L.map(o=>o.id));
+  if(!fresh.length)return;
+  const o=fresh[0],msg=fresh.length>1?`${fresh.length} new orders`:`New order ${ordNo(o.id)} · ${o.name} · ${money(o.total_cents)}`;
+  chime();$('#newOrderT').textContent=msg;$('#newOrder').hidden=false;document.title='● '+msg;
+  if(document.hidden&&'Notification' in window&&Notification.permission==='granted')try{new Notification(msg,{body:o.items.map(i=>i.qty+' × '+i.name).join(', '),icon:'icons/icon-192.png',tag:'order'})}catch(e){}
+  if(view==='orders'){ORDERS=$('#oStatus').value==='active'&&!$('#oPop').value?L:ORDERS;if($('#oStatus').value==='active'&&!$('#oPop').value)renderOrders();else loadOrders()}
+  stats();
+}
+$('#newOrderX').addEventListener('click',()=>{$('#newOrder').hidden=true;document.title=baseTitle});
+setInterval(watchOrders,15000);
+$('#alertOn').addEventListener('click',async()=>{
+  if(DEMO){chime();return toast('Demo: this is the new-order sound. On the live site you also get phone alerts.')}
+  try{
+    if('Notification' in window&&Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')return toast('Allow notifications for this site to get order alerts.',1);
+    const cfg=await (await fetch('/api/config')).json();
+    if(cfg.push&&'serviceWorker' in navigator&&'PushManager' in window){
+      const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
+      const key=Uint8Array.from(atob(cfg.push.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-cfg.push.length%4)%4)),c=>c.charCodeAt(0));
+      const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+      await api('alerts',{method:'POST',body:JSON.stringify({sub})});
+      toast('Order alerts are on for this device, even when the page is closed.');
+    }else toast('Alerts are on while this page is open. Phone alerts need the push keys (see Setup).');
+    chime();$('#alertOn').textContent='Order alerts on ✓';
+  }catch(e){toast('Could not turn on alerts: '+e.message,1)}
+});
 
 /* ---------- pop-ups ---------- */
 async function loadPops(){
@@ -875,17 +929,20 @@ $('#demoBtn').addEventListener('click',()=>{DEMO=true;seed();TOKEN='demo';start(
 fetch('api/config',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0}).catch(()=>{$('#demoBox').hidden=false});
 
 /* ---------- start ---------- */
-async function start(){$('#login').hidden=true;$('#app').hidden=false;loadK();await loadMenu();await loadPops();loadOrders();fillPop(null)}
+async function start(){$('#login').hidden=true;$('#app').hidden=false;loadK();await loadMenu();await loadPops();loadOrders();fillPop(null);SEEN=null;watchOrders();if('Notification' in window&&Notification.permission==='granted')$('#alertOn').textContent='Order alerts on ✓'}
 if(location.protocol!=='file:'&&!/claude|artifact/.test(location.hostname))api('ping').then(()=>{TOKEN='session';start()}).catch(()=>{});
 /* ---------- setup ---------- */
 $('#pwGen').addEventListener('click',()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789-_.';const b=crypto.getRandomValues(new Uint32Array(24));$('#pwOut').value=[...b].map(x=>a[x%a.length]).join('')});
 $('#pwCopy').addEventListener('click',async()=>{const v=$('#pwOut').value;if(!v)return toast('Generate one first.',1);try{await navigator.clipboard.writeText(v);toast('Copied. Paste it into Cloudflare.')}catch(e){$('#pwOut').select();toast('Select and copy it manually.',1)}});
+$('#testAlert').addEventListener('click',async()=>{if(DEMO)return toast('Demo: test alerts work on the live site.');$('#testAlertMsg').textContent='Sending…';
+  try{await api('alerts/test',{method:'POST'});$('#testAlertMsg').textContent='Sent to every channel that is set up: text, email and phone alerts. Check your phone and inbox.'}catch(e){$('#testAlertMsg').textContent=e.message}});
 async function loadSetup(){
-  let d;try{d=DEMO?{secrets:{ADMIN_PASSWORD:true,STRIPE_SECRET:true,STRIPE_WEBHOOK_SECRET:false,TWILIO_SID:false,TWILIO_TOKEN:false,VAPID_PRIVATE_JWK:false,YOUTUBE_API_KEY:false,ADMIN_TOKEN:false},vars:{TWILIO_FROM:false,OWNER_PHONE:false,VAPID_PUBLIC:false},stripeMode:'test',weakPassword:false,logins:[]}:await api('setup')}catch(e){$('#setupChk').innerHTML='<div>'+esc(e.message)+'</div>';return}
+  let d;try{d=DEMO?{secrets:{ADMIN_PASSWORD:true,STRIPE_SECRET:true,STRIPE_WEBHOOK_SECRET:false,TWILIO_SID:false,TWILIO_TOKEN:false,VAPID_PRIVATE_JWK:false,YOUTUBE_API_KEY:false,RESEND_API_KEY:false,ADMIN_TOKEN:false},vars:{TWILIO_FROM:false,OWNER_PHONE:false,OWNER_EMAIL:false,VAPID_PUBLIC:false},stripeMode:'test',weakPassword:false,logins:[]}:await api('setup')}catch(e){$('#setupChk').innerHTML='<div>'+esc(e.message)+'</div>';return}
   const row=(k,v,opt)=>`<div class="${v?'y':''}"><i></i><span><b>${k}</b><br><span class="mute">${v?'set':opt?'optional, not set':'not set'}</span></span></div>`;
   $('#setupChk').innerHTML=Object.entries(d.secrets).map(([k,v])=>row(k,v,k==='ADMIN_TOKEN'||k==='YOUTUBE_API_KEY')).join('')+Object.entries(d.vars).map(([k,v])=>row(k,v)).join('');
   const w=[];if(!d.secrets.ADMIN_PASSWORD)w.push('ADMIN_PASSWORD is not set. Sign-in is using the old ADMIN_TOKEN key; set a password in step 2.');
   if(d.weakPassword)w.push('The admin password is short. Use 14+ characters (Generate makes 24).');
+  if(!DEMO&&!d.adminAlertDevices)w.push('No phone or tablet has order alerts turned on yet. On each kitchen device, open Orders and press Turn on order alerts.');
   if(d.stripeMode==='test')w.push('Stripe is in test mode: cards are not really charged.');
   $('#setupWarn').innerHTML=w.map(x=>'<div class="warn">'+esc(x)+'</div>').join('');
   $('#setupLog').innerHTML=(d.logins||[]).length?'<table class="sec"><tbody>'+d.logins.map(l=>`<tr><td>${new Date(l.at).toLocaleString()}</td><td>${l.ok?'✓ signed in':'✗ wrong password'}</td><td>${esc(l.ip)}</td><td class="mute">${esc((l.agent||'').slice(0,60))}</td></tr>`).join('')+'</tbody></table>':'No sign-ins yet.';
