@@ -8,6 +8,7 @@ import (
 	"crypto/subtle"
 	"encoding/json"
 	"flag"
+	"fmt"
 	"io"
 	"log"
 	"net"
@@ -200,6 +201,52 @@ func (a *App) routes() http.Handler {
 		writeJSON(w, map[string]bool{"ok": true})
 	})
 	m.HandleFunc("/ai/markers", a.aiAppend(a.marks, "markers"))
+	m.HandleFunc("/tap/", func(w http.ResponseWriter, r *http.Request) { // live audio for ASR
+		if !a.authed(r, a.cfg.AIKey) {
+			http.Error(w, "unauthorized", 401)
+			return
+		}
+		p := a.po[strings.TrimPrefix(r.URL.Path, "/tap/")]
+		if p == nil {
+			http.NotFound(w, r)
+			return
+		}
+		c, done := p.Tap()
+		defer done()
+		w.Header().Set("Content-Type", "audio/L16; rate=16000; channels=1")
+		w.Header().Set("X-Wall-Clock-Ms", strconv.FormatInt(time.Now().UnixMilli(), 10))
+		fl, _ := w.(http.Flusher)
+		for {
+			select {
+			case <-r.Context().Done():
+				return
+			case b := <-c:
+				if _, err := w.Write(b); err != nil {
+					return
+				}
+				if fl != nil {
+					fl.Flush()
+				}
+			}
+		}
+	})
+	m.HandleFunc("/ai/epgfix", func(w http.ResponseWriter, r *http.Request) {
+		if !a.authed(r, a.cfg.AIKey, a.cfg.AdminKey) {
+			http.Error(w, "unauthorized", 401)
+			return
+		}
+		var fixes []EPGFix
+		if json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&fixes) != nil {
+			http.Error(w, "bad json", 400)
+			return
+		}
+		a.epg.applyFixes(fixes)
+		for _, f := range fixes {
+			a.ledger.Record(f.Ch, "epg.repair", fmt.Sprintf("%q -> %q (%s)", f.Was, f.Title, f.Category), "AI suggestion via "+f.Model)
+		}
+		writeJSON(w, map[string]int{"applied": len(fixes)})
+	})
+	m.Handle("/media/highlights/", http.StripPrefix("/media/highlights/", http.FileServer(http.Dir(a.cfg.DataDir+"/highlights"))))
 	m.HandleFunc("/ai/highlights", a.aiAppend(a.highs, "highlight"))
 	// admin
 	m.HandleFunc("/admin/override", func(w http.ResponseWriter, r *http.Request) {

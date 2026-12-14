@@ -35,7 +35,18 @@ type Programme struct {
 	License  string    `json:"lic,omitempty"`
 }
 
+type EPGFix struct {
+	Ch       string `json:"ch"`
+	Start    int64  `json:"start"` // unix seconds
+	Was      string `json:"was"`
+	Title    string `json:"title"`
+	Category string `json:"category"`
+	Desc     string `json:"desc"`
+	Model    string `json:"model"`
+}
+
 type EPG struct {
+	fixes map[string]EPGFix
 	cfg   *Config
 	po    map[string]*Playout
 	kv    *KV
@@ -48,7 +59,7 @@ type EPG struct {
 }
 
 func newEPG(cfg *Config, po map[string]*Playout, kv *KV) *EPG {
-	e := &EPG{cfg: cfg, po: po, kv: kv, art: map[string]string{}}
+	e := &EPG{cfg: cfg, po: po, kv: kv, art: map[string]string{}, fixes: map[string]EPGFix{}}
 	e.loc, _ = time.LoadLocation(cfg.Timezone)
 	if e.loc == nil {
 		e.loc = time.UTC
@@ -74,14 +85,17 @@ func (e *EPG) Run(stop <-chan struct{}) {
 	e.fetchXMLTV()
 	e.build()
 	lastX := time.Now()
-	t := time.NewTicker(5 * time.Minute)
+	t := time.NewTicker(time.Minute)
 	defer t.Stop()
 	for {
 		select {
 		case <-stop:
 			return
 		case <-t.C:
-			if h := e.cfg.EPG.RefreshHours; h > 0 && time.Since(lastX) > time.Duration(h*float64(time.Hour)) {
+			e.mu.RLock()
+			empty := len(e.ext) == 0 && len(e.cfg.EPG.XMLTV) > 0
+			e.mu.RUnlock()
+			if h := e.cfg.EPG.RefreshHours; empty || h > 0 && time.Since(lastX) > time.Duration(h*float64(time.Hour)) {
 				e.fetchXMLTV()
 				lastX = time.Now()
 			}
@@ -110,6 +124,19 @@ func (e *EPG) build() {
 		}
 		return all[i].Start.Before(all[j].Start)
 	})
+	e.mu.RLock()
+	for i := range all {
+		if f, ok := e.fixes[fmt.Sprintf("%s|%d", all[i].Ch, all[i].Start.Unix())]; ok {
+			all[i].Title = f.Title
+			if f.Category != "" {
+				all[i].Category = f.Category
+			}
+			if f.Desc != "" && all[i].Desc == "" {
+				all[i].Desc = f.Desc
+			}
+		}
+	}
+	e.mu.RUnlock()
 	e.enrich(all)
 	e.mu.Lock()
 	e.progs = all
@@ -422,6 +449,17 @@ func (e *EPG) publish() {
 		log.Printf("[epg] publish: %v", err)
 	}
 	e.kv.Set("epg:nownext", string(nn), 2*time.Hour)
+}
+
+func (e *EPG) applyFixes(fs []EPGFix) {
+	e.mu.Lock()
+	for _, f := range fs {
+		if f.Title != "" {
+			e.fixes[fmt.Sprintf("%s|%d", f.Ch, f.Start)] = f
+		}
+	}
+	e.mu.Unlock()
+	go e.build()
 }
 
 // Search: plain substring fallback (semantic search lives in the AI service).

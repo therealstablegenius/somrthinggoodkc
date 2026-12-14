@@ -49,9 +49,21 @@ export default {
       }
 
       // ---------- admin ----------
+      if (p === '/admin' || p === '/kitchen' || p === '/kitchen.html' || p === '/admin/') {
+        if (p !== '/admin') return Response.redirect(new URL('/admin', url), 302);
+        const r = await env.ASSETS.fetch(new Request(new URL('/kitchen', url)));
+        return secure(new Response(r.body, { status: r.status, headers: r.headers }));
+      }
+      if (p === '/api/admin-session') {
+        if (req.method === 'POST') return secure(await login(req, env, url));
+        if (req.method === 'DELETE') return secure(json({ ok: true }, 200, { 'set-cookie': cookie('', 0) }));
+        return bad('method', 405);
+      }
       if (p.startsWith('/api/admin/')) {
-        if (!env.ADMIN_TOKEN || req.headers.get('authorization') !== 'Bearer ' + env.ADMIN_TOKEN) return bad('unauthorized', 401);
-        return admin(req, env, url, p.slice(11), ctx);
+        const who = await adminAuth(req, env, url);
+        if (!who) return secure(bad('unauthorized', 401));
+        if (p === '/api/admin/setup') return secure(json(await setupStatus(env)));
+        return secure(await admin(req, env, url, p.slice(11), ctx));
       }
       return bad('not found', 404);
     } catch (e) {
@@ -60,6 +72,68 @@ export default {
     }
   }
 };
+
+// ---------- admin security ----------
+// Login: ADMIN_PASSWORD (Cloudflare secret) → signed, HttpOnly, SameSite=Strict session cookie (12 h).
+// ADMIN_TOKEN (optional secret) still works as a Bearer key for scripts. Changing the password signs everyone out.
+const SESSION_H = 12, MAX_FAILS = 8, FAIL_WINDOW_MIN = 15;
+const enc = new TextEncoder();
+const adminSecret = env => env.ADMIN_PASSWORD || env.ADMIN_TOKEN || '';
+async function sha(s) { return new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s))); }
+async function same(a, b) { const [x, y] = await Promise.all([sha(a), sha(b)]); let d = 0; for (let i = 0; i < 32; i++) d |= x[i] ^ y[i]; return d === 0; }
+async function sign(env, msg) {
+  const k = await crypto.subtle.importKey('raw', enc.encode('mgh-session:' + adminSecret(env)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return b64u(await crypto.subtle.sign('HMAC', k, enc.encode(msg)));
+}
+function cookie(v, maxAge) { return `__Host-mgh_admin=${v}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`; }
+function secure(r) {
+  const h = new Headers(r.headers);
+  h.set('cache-control', 'no-store'); h.set('x-robots-tag', 'noindex, nofollow'); h.set('x-frame-options', 'DENY');
+  h.set('referrer-policy', 'no-referrer'); h.set('x-content-type-options', 'nosniff');
+  h.set('content-security-policy', "frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+  return new Response(r.body, { status: r.status, headers: h });
+}
+async function adminAuth(req, env, url) {
+  if (!adminSecret(env)) return null;
+  const auth = req.headers.get('authorization') || '';
+  if (env.ADMIN_TOKEN && auth.startsWith('Bearer ') && await same(auth.slice(7), env.ADMIN_TOKEN)) return 'token';
+  const c = (req.headers.get('cookie') || '').match(/(?:^|;\s*)__Host-mgh_admin=([\w-]+)\.([\w-]+)/);
+  if (!c || +c[1] * 1000 < Date.now() || !await same(c[2], await sign(env, c[1]))) return null;
+  // cookie sessions: writes must come from this site (CSRF guard on top of SameSite=Strict)
+  if (!['GET', 'HEAD'].includes(req.method) && req.headers.get('origin') !== url.origin) return null;
+  return 'session';
+}
+async function login(req, env, url) {
+  if (!adminSecret(env)) return bad('Admin password is not set yet. Add ADMIN_PASSWORD in Cloudflare (see the Setup page in the README).', 503);
+  if (req.headers.get('origin') !== url.origin) return bad('forbidden', 403);
+  const ip = req.headers.get('cf-connecting-ip') || 'local';
+  const since = Date.now() - FAIL_WINDOW_MIN * 60000;
+  const f = await env.DB.prepare('SELECT COUNT(*) n FROM admin_logins WHERE ip=? AND ok=0 AND at>?').bind(ip, since).first();
+  if ((f?.n || 0) >= MAX_FAILS) return bad(`Too many tries. Wait ${FAIL_WINDOW_MIN} minutes.`, 429);
+  const { password } = await req.json().catch(() => ({}));
+  const ok = typeof password === 'string' && password.length <= 256 && await same(password, adminSecret(env));
+  await env.DB.prepare('INSERT INTO admin_logins (ip, at, ok, agent) VALUES (?,?,?,?)')
+    .bind(ip, Date.now(), ok ? 1 : 0, (req.headers.get('user-agent') || '').slice(0, 120)).run();
+  if (!ok) { await new Promise(r => setTimeout(r, 600)); return bad('Wrong password.', 401); }
+  const exp = String(Math.floor(Date.now() / 1000) + SESSION_H * 3600);
+  return json({ ok: true, hours: SESSION_H }, 200, { 'set-cookie': cookie(`${exp}.${await sign(env, exp)}`, SESSION_H * 3600) });
+}
+async function setupStatus(env) {
+  const has = k => !!env[k];
+  const logins = (await env.DB.prepare('SELECT ip, at, ok, agent FROM admin_logins ORDER BY at DESC LIMIT 12').all()).results;
+  return {
+    worker: 'gifted-hands',
+    secrets: {
+      ADMIN_PASSWORD: has('ADMIN_PASSWORD'), ADMIN_TOKEN: has('ADMIN_TOKEN'), STRIPE_SECRET: has('STRIPE_SECRET'),
+      STRIPE_WEBHOOK_SECRET: has('STRIPE_WEBHOOK_SECRET'), TWILIO_SID: has('TWILIO_SID'), TWILIO_TOKEN: has('TWILIO_TOKEN'),
+      VAPID_PRIVATE_JWK: has('VAPID_PRIVATE_JWK')
+    },
+    vars: { TWILIO_FROM: has('TWILIO_FROM'), OWNER_PHONE: has('OWNER_PHONE'), VAPID_PUBLIC: has('VAPID_PUBLIC') },
+    stripeMode: env.STRIPE_SECRET ? (env.STRIPE_SECRET.startsWith('sk_live') || env.STRIPE_SECRET.startsWith('rk_live') ? 'live' : 'test') : null,
+    weakPassword: !!env.ADMIN_PASSWORD && env.ADMIN_PASSWORD.length < 14,
+    logins
+  };
+}
 
 // ---------- menu ----------
 async function getMenu(env, url) {

@@ -52,6 +52,8 @@ type Playout struct {
 	disc        *Discover
 	ledger      *Ledger
 	backupUntil time.Time
+	tapMu       sync.Mutex
+	taps        map[chan []byte]bool
 }
 
 func newPlayout(cfg *Config, ch *Channel, hub *Hub) *Playout {
@@ -78,6 +80,43 @@ func (p *Playout) setStatus(mode, title string, item int) {
 	if changed && p.hub != nil {
 		p.hub.publish("status", s)
 	}
+}
+
+// tap fans the on-air audio out to AI listeners as 16 kHz mono s16le (3:1 decimation of a 2-tap average).
+func (p *Playout) tap(chunk []byte) {
+	p.tapMu.Lock()
+	defer p.tapMu.Unlock()
+	if len(p.taps) == 0 {
+		return
+	}
+	out := make([]byte, 0, len(chunk)/12+2)
+	for i := 0; i+12 <= len(chunk); i += 12 { // 3 stereo frames -> 1 mono sample
+		var sum int
+		for f := 0; f < 3; f++ {
+			l := int(int16(uint16(chunk[i+f*4]) | uint16(chunk[i+f*4+1])<<8))
+			r := int(int16(uint16(chunk[i+f*4+2]) | uint16(chunk[i+f*4+3])<<8))
+			sum += l + r
+		}
+		v := int16(sum / 6)
+		out = append(out, byte(v), byte(uint16(v)>>8))
+	}
+	for c := range p.taps {
+		select {
+		case c <- out:
+		default:
+		}
+	}
+}
+
+func (p *Playout) Tap() (chan []byte, func()) {
+	c := make(chan []byte, 256)
+	p.tapMu.Lock()
+	if p.taps == nil {
+		p.taps = map[chan []byte]bool{}
+	}
+	p.taps[c] = true
+	p.tapMu.Unlock()
+	return c, func() { p.tapMu.Lock(); delete(p.taps, c); p.tapMu.Unlock() }
 }
 
 // Degraded is called by telemetry before a feed fails outright: move to the backup.
@@ -230,6 +269,7 @@ func (p *Playout) pace(ctx context.Context, vIn io.WriteCloser, aOut *os.File) e
 		case aq <- chunk:
 		default: // encoder not reading audio yet (startup): drop rather than block
 		}
+		p.tap(chunk)
 	}
 }
 

@@ -81,3 +81,11 @@ CREATE TABLE IF NOT EXISTS batches (
   created   TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS batches_product ON batches(product, made);
+
+CREATE TABLE IF NOT EXISTS admin_logins (
+  ip TEXT NOT NULL,
+  at INTEGER NOT NULL,
+  ok INTEGER NOT NULL,
+  agent TEXT
+);
+CREATE INDEX IF NOT EXISTS admin_logins_ip_at ON admin_logins (ip, at);

@@ -18,7 +18,7 @@ Every push to `main` runs `.github/workflows/deploy.yml`, which updates the data
 2. **Domain:** add `somethinggoodkc.vip` to your Cloudflare account (register or transfer it, or point its nameservers to Cloudflare). `wrangler.toml` already routes the domain and `www` to the Worker.
 3. **API token:** Cloudflare → My Profile → API Tokens → *Edit Cloudflare Workers* template, plus **D1: Edit** permission.
 4. **GitHub secrets** (repo → Settings → Secrets and variables → Actions): `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-5. **App secrets** (one time, from a terminal): `npx wrangler secret put` each of `ADMIN_TOKEN`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, `TWILIO_SID`, `TWILIO_TOKEN`, `VAPID_PRIVATE_JWK`.
+5. **App secrets** (one time, from a terminal): `npx wrangler secret put` each of `ADMIN_PASSWORD`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, `TWILIO_SID`, `TWILIO_TOKEN`, `VAPID_PRIVATE_JWK`.
 6. Push, or run the workflow by hand from the Actions tab.
 
 ## Oils shop: safety rules the app enforces
@@ -67,7 +67,7 @@ npx wrangler d1 create gifted-hands          # paste database_id into wrangler.t
 npx wrangler r2 bucket create gifted-hands-files
 npm run db:init                              # create tables
 npm run vapid                                # push keys: public → wrangler.toml, private → secret below
-npx wrangler secret put ADMIN_TOKEN          # long random string = kitchen login
+npx wrangler secret put ADMIN_PASSWORD       # kitchen sign-in at https://somethinggoodkc.vip/admin
 npx wrangler secret put STRIPE_SECRET        # sk_live_… (start with sk_test_…)
 npx wrangler secret put STRIPE_WEBHOOK_SECRET
 npx wrangler secret put TWILIO_SID
@@ -89,3 +89,13 @@ Local dev: create `.dev.vars` with `ADMIN_TOKEN=…`, run `npm run db:init:local
 - **Refunds and cancellations:** cancelling in the Kitchen frees the spot. Issue the refund in the Stripe dashboard.
 - **Updating the app:** bump `VERSION` in `public/sw.js` whenever files in `public/` change. Menu edits don't need this.
 - **Sales tax:** prices are charged as listed. Turn on Stripe Tax, or build tax into prices, per Missouri/KC rules for prepared food.
+
+## Admin security
+- Admin lives at **/admin** (old /kitchen.html redirects there). Sign in with `ADMIN_PASSWORD`.
+- Set or change it: Cloudflare → Workers & Pages → gifted-hands → Settings → Variables and Secrets → Add → Secret.
+  The **Setup** tab inside the admin has a password generator, direct links and the full instructions.
+- Sessions: signed HttpOnly `__Host-` cookie, Secure, SameSite=Strict, 12 h. Changing the password signs everyone out.
+- 8 wrong passwords from one IP → locked 15 minutes. Every sign-in is logged (Setup → Recent sign-ins).
+- Writes require same-origin requests (CSRF guard). Admin responses are `no-store`, `noindex`, and can't be framed.
+- `ADMIN_TOKEN` is optional, only for scripts (`Authorization: Bearer …`).
+- Local dev: put `ADMIN_PASSWORD=…` in `.dev.vars` (git-ignored).
