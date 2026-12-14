@@ -16,7 +16,7 @@ run_worker_first = ["/api/*", "/media/*", "/admin", "/admin/*", "/kitchen", "/ki
 [[d1_databases]]
 binding = "DB"
 database_name = "gifted-hands"
-database_id = "PASTE_D1_DATABASE_ID"
+database_id = "0990b98a-0a47-4386-910b-85fb86d87ea5"
 
 [[r2_buckets]]
 binding = "BUCKET"
