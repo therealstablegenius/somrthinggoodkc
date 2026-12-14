@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My order · My Gifted Hands Catering</title>
+<meta name="theme-color" content="#0b0b0d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Playball&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0d;--card:#16161a;--line:#2b2a26;--ink:#f4efe4;--mute:#b5ad9c;--gold:#e0b24f;--blue:#2346e0;--navy:#14205f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lato,system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+a{color:var(--gold)}
+h1{font-family:Playball,cursive;font-weight:400;color:var(--gold);font-size:40px;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px}
+.big{font-family:Cinzel,serif;font-size:26px;line-height:1.1}
+.ready{background:linear-gradient(160deg,#c99a32,#e0b24f);color:#111;border:0}
+.ready .big{color:#111}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:16px 0 6px}
+.track div{height:8px;border-radius:99px;background:#2b2a26}
+.track div.on{background:var(--gold)}
+.labels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:13px;color:var(--mute)}
+.li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+button,.btn{font:inherit;min-height:48px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:700;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.mute{color:var(--mute);font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="./">← Back to menu</a>
+  <h1 id="h">My order</h1>
+  <div id="out"><p class="mute">Loading…</p></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=c=>'$'+(c/100).toFixed(2);
+const niceDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})};
+const niceTime=t=>{if(!t)return'';const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const id=new URLSearchParams(location.search).get('id');
+const STEPS=['paid','preparing','ready','done'],LABEL={pending:'Waiting for payment',paid:'Order received',preparing:'Cooking now',ready:'Ready!',done:'Picked up',cancelled:'Cancelled'};
+let api=null;
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+async function one(){
+  let o;
+  try{const r=await fetch('api/order/'+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)throw 0;o=await r.json()}
+  catch(e){$('#out').innerHTML='<div class="card">We could not load this order. Check your connection and refresh.</div>';return}
+  const mine=store.get('mgh-orders',[]);if(!mine.some(x=>x.id===o.id)){mine.unshift({id:o.id,t:Date.now()});store.set('mgh-orders',mine.slice(0,30))}
+  const at=STEPS.indexOf(o.status);
+  $('#h').textContent=o.status==='ready'?`It's ready, ${o.name}!`:`Thanks, ${o.name}`;
+  const where=o.kind==='popup'?`<b>${esc(o.popup_title||'Pop-up')}</b><br>${esc(o.place||'')}${o.address?'<br>'+esc(o.address):''}<br>${esc(niceDate(o.event_date))} · pickup ${esc(niceTime(o.slot))}`
+    :`<b>Catering · ${esc(o.how)}</b><br>${esc(niceDate(o.event_date))}${o.event_time?' · '+esc(niceTime(o.event_time)):''}`;
+  $('#out').innerHTML=`
+    <div class="card ${o.status==='ready'?'ready':''}"><div class="big">${esc(LABEL[o.status]||o.status)}</div>
+      ${o.status!=='cancelled'&&o.status!=='pending'?`<div class="track">${STEPS.map((s,i)=>`<div class="${i<=at?'on':''}"></div>`).join('')}</div><div class="labels"><span>Received</span><span>Cooking</span><span>Ready</span><span>Picked up</span></div>`:''}
+      ${o.status==='pending'?'<p class="mute">If you just paid, this updates in a moment.</p>':''}
+    </div>
+    <div class="card">${where}</div>
+    <div class="card">${o.items.map(i=>`<div class="li"><span>${i.qty} × ${esc(i.name)} <span class="mute">(${esc([i.size!=='Bowl'&&i.size,i.opt].filter(Boolean).join(' · '))})</span></span><span>${money(i.cents*i.qty)}</span></div>`).join('')}
+      <div class="li" style="border:0;font-weight:700"><span>Total paid</span><span>${money(o.total_cents)}</span></div>
+      <p class="mute">Order #${esc(o.id.slice(0,8).toUpperCase())}</p></div>
+    <div class="card" id="pushCard" hidden><p style="margin-top:0">Get an alert on this phone when your food is ready.</p><button id="pushBtn" type="button">Turn on alerts</button><p class="mute" id="pushMsg"></p></div>`;
+  setupPush();
+  if(!['done','cancelled'].includes(o.status))setTimeout(one,20000);
+}
+async function setupPush(){
+  try{
+    if(!api)api=await (await fetch('api/config')).json();
+    if(!api.push||!('PushManager' in window)||!('serviceWorker' in navigator))return;
+    const reg=await navigator.serviceWorker.ready;
+    if(await reg.pushManager.getSubscription()&&Notification.permission==='granted')return;
+    $('#pushCard').hidden=false;
+    $('#pushBtn').onclick=async()=>{
+      try{
+        if(await Notification.requestPermission()!=='granted')return $('#pushMsg').textContent='Alerts are blocked in your settings. You will still get a text if you opted in.';
+        const key=Uint8Array.from(atob(api.push.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+        const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+        await fetch(`api/order/${encodeURIComponent(id)}/push`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub})});
+        $('#pushCard').innerHTML='<p style="margin:0">Alerts are on for this order.</p>';
+      }catch(e){$('#pushMsg').textContent='On iPhone, add this app to your Home Screen first, then turn on alerts.'}
+    };
+  }catch(e){}
+}
+function list(){
+  const mine=store.get('mgh-orders',[]);
+  $('#out').innerHTML=mine.length?'<div class="card">'+mine.map(m=>`<a class="row" href="order.html?id=${encodeURIComponent(m.id)}"><span>Order #${esc(m.id.slice(0,8).toUpperCase())}</span><span class="mute">${esc(new Date(m.t).toLocaleDateString())} ›</span></a>`).join('')+'</div>'
+    :'<div class="card">No orders on this phone yet. <a href="./">Start one</a>.</div>';
+}
+id?one():list();
+}
+</script>
+</body>
+</html>

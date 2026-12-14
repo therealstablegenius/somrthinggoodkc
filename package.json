@@ -1,0 +1,13 @@
+{
+  "name": "gifted-hands",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:init": "wrangler d1 execute gifted-hands --remote --file=worker/schema.sql",
+    "db:init:local": "wrangler d1 execute gifted-hands --local --file=worker/schema.sql",
+    "deploy": "wrangler deploy",
+    "vapid": "node scripts/gen-vapid.mjs"
+  },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}

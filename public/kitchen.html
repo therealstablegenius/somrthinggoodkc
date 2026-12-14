@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kitchen · My Gifted Hands</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Playball&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0d;--card:#16161a;--card2:#1d1d22;--line:#2b2a26;--ink:#f4efe4;--mute:#b5ad9c;--gold:#e0b24f;--blue:#2346e0;--navy:#14205f;--red:#c2412d;--green:#2f8f4e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lato,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:8px 10px;width:100%}
+textarea{min-height:70px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:0 14px}
+button.g{background:var(--gold);color:#111;border:0;font-weight:700}
+button.b{background:var(--blue);color:#fff;border:0;font-weight:700}
+button.gr{background:var(--green);color:#fff;border:0;font-weight:700}
+button.r{background:none;border-color:var(--red);color:#ff9b8a}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+a{color:var(--gold)}
+h1,h2,h3{margin:0;line-height:1.1}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.mute{color:var(--mute);font-size:14px}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--gold);color:#111;font-weight:700;padding:10px 18px;border-radius:99px;z-index:99;max-width:92vw}
+.toast.err{background:var(--red);color:#fff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.login{min-height:100vh;display:grid;place-items:center;padding:16px}
+.login .card{width:min(420px,100%);display:grid;gap:12px;text-align:center}
+.login h1{font-family:Playball,cursive;font-weight:400;color:var(--gold);font-size:40px}
+</style>
+<section class="login" id="login">
+  <form class="card" id="loginForm">
+    <img src="icons/icon-192.png" alt="" width="72" height="72" style="margin:0 auto;border-radius:50%">
+    <h1>Kitchen</h1>
+    <p class="mute" style="margin:0">Enter the admin key to manage orders, pop-ups, the menu and customers.</p>
+    <input id="tok" type="password" autocomplete="current-password" placeholder="Admin key" aria-label="Admin key">
+    <button class="g" type="submit">Open kitchen</button>
+    <p class="mute" id="loginMsg" style="margin:0"></p>
+    <div id="demoBox" hidden style="border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px">
+      <p class="mute" style="margin:0">This is a preview. Open the demo kitchen to try it with sample orders and customers. Nothing is saved.</p>
+      <button type="button" class="b" id="demoBtn">Open demo kitchen</button>
+      <a href="index.html">← Back to the customer app</a>
+    </div>
+  </form>
+</section>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:rgba(11,11,13,.95);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:58px}
+.top h1{font-family:Playball,cursive;font-weight:400;color:var(--gold);font-size:26px;flex:1}
+.stats{display:flex;gap:16px;font-size:14px;color:var(--mute)}
+.stats b{color:var(--ink);font-size:18px;display:block;line-height:1}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
+.tabs button{flex:none;border-radius:99px}
+.tabs button[aria-pressed=true]{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
+main{padding:16px 0 80px}
+@media(max-width:640px){.stats{display:none}}
+</style>
+<div id="app" hidden>
+<header class="top">
+  <div class="wrap"><h1>Kitchen</h1>
+    <div class="stats"><span><b id="sActive">–</b>active</span><span><b id="sCust">–</b>customers</span><span><b id="sSales">–</b>30-day sales</span></div>
+    <button id="logout" type="button">Lock</button></div>
+  <div class="wrap tabs" role="toolbar" aria-label="Sections">
+    <button type="button" data-view="orders" aria-pressed="true">Orders</button>
+    <button type="button" data-view="popups" aria-pressed="false">Pop-ups</button>
+    <button type="button" data-view="menu" aria-pressed="false">Menu</button>
+    <button type="button" data-view="customers" aria-pressed="false">Customers</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+<style>
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.filters label{flex:1 1 200px}
+.prep{background:var(--navy);border:1px solid #2b3a8f;border-radius:14px;padding:14px;margin-bottom:14px}
+.prep h3{font-family:Cinzel,serif;color:var(--gold);font-size:18px;margin-bottom:8px}
+.prow{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.prow b{color:var(--gold);font-size:18px}
+.olist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.ord{display:grid;gap:8px;border-left:5px solid var(--line)}
+.ord.paid{border-left-color:var(--gold)}.ord.preparing{border-left-color:var(--blue)}.ord.ready{border-left-color:var(--green)}.ord.done,.ord.cancelled{opacity:.65}
+.ord .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ord .t{font-family:Cinzel,serif;color:var(--gold);font-size:20px}
+.ord ul{margin:0;padding-left:18px}
+.chip{font-size:12px;border-radius:99px;padding:2px 8px;background:var(--card2);border:1px solid var(--line)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts button{flex:1 1 auto}
+</style>
+<section id="v-orders">
+  <div class="filters">
+    <label>Pop-up<select id="oPop"><option value="">All pop-ups &amp; catering</option></select></label>
+    <label>Show<select id="oStatus"><option value="active">Active (to cook / pick up)</option><option value="done">Picked up</option><option value="cancelled">Cancelled</option><option value="">Everything paid</option></select></label>
+    <button id="oRefresh" type="button">Refresh</button>
+  </div>
+  <div class="prep" id="prep" hidden></div>
+  <div class="olist" id="oList"></div>
+</section>
+
+<style>
+.pform{display:grid;gap:12px;margin-bottom:18px}
+.slotrow{display:flex;gap:8px;flex-wrap:wrap}
+.slot{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 10px}
+.slot input{width:70px;min-height:36px}
+.slot button{min-height:36px;padding:0 10px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:6px}
+.pick{display:flex;gap:8px;align-items:center;background:var(--card2);border-radius:10px;padding:6px 10px}
+.pick input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--gold)}
+.pick span{flex:1;font-size:14px}
+.pick input[type=number]{width:80px;min-height:36px}
+.plist{display:grid;gap:10px}
+.pcard{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.pcard .info{flex:1 1 240px}
+.bar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--gold)}
+</style>
+<section id="v-popups" hidden>
+  <form class="card pform" id="pForm">
+    <h2 class="caps" style="font-family:Cinzel,serif;color:var(--gold);font-size:20px" id="pFormTitle">New pop-up</h2>
+    <div class="grid2">
+      <label>Title<input id="pTitle" placeholder="Saturday Soul Food Pop-Up"></label>
+      <label>Venue<input id="pPlace" placeholder="Venue or host business"></label>
+      <label>Address<input id="pAddr"></label>
+      <label>Date<input id="pDate" type="date"></label>
+      <label>Ordering closes<input id="pCut" type="datetime-local"></label>
+      <label>Status<select id="pStatus"><option value="open">Open for orders</option><option value="draft">Draft (hidden)</option><option value="closed">Closed</option></select></label>
+    </div>
+    <label>Note shown to customers<input id="pNote" placeholder="Parking in rear lot. Cash-free."></label>
+    <div>
+      <div class="mute" style="margin-bottom:6px">Pickup times — build them, then adjust</div>
+      <div class="grid2">
+        <label>First pickup<input id="gStart" type="time" value="11:00"></label>
+        <label>Last pickup<input id="gEnd" type="time" value="14:00"></label>
+        <label>Every (minutes)<input id="gEvery" type="number" value="30" min="5" step="5"></label>
+        <label>Orders per time<input id="gCap" type="number" value="12" min="1"></label>
+      </div>
+      <p><button type="button" id="gMake">Build pickup times</button></p>
+      <div class="slotrow" id="pSlots"></div>
+    </div>
+    <div>
+      <label class="pick" style="background:none;padding:0"><input type="checkbox" id="pFull" checked><span>Serve the full menu (uncheck to pick items)</span></label>
+      <p class="mute" style="margin:6px 0">Set a number to cap how many of an item you'll sell at this pop-up. Blank means no limit.</p>
+      <div class="picks" id="pItems"></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="g" type="submit">Save pop-up</button><button type="button" id="pNew">Clear form</button><button type="button" class="r" id="pDel" hidden>Delete</button></div>
+  </form>
+  <div class="plist" id="pList"></div>
+</section>
+
+<style>
+.mtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;position:sticky;top:110px;z-index:5;background:var(--bg);padding:8px 0}
+.mtools .dirty{color:var(--gold);font-weight:700}
+.cats{display:grid;gap:8px;margin-bottom:18px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:8px}
+.mi{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;margin-bottom:12px}
+.mi.off{opacity:.6}
+.ph{width:110px;height:110px;border-radius:12px;background:var(--card2) center/cover;display:grid;place-items:center;color:var(--mute);font-size:12px;text-align:center;overflow:hidden;position:relative}
+.ph img{width:100%;height:100%;object-fit:cover}
+.mf{display:grid;gap:8px}
+.opts{display:grid;gap:6px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:6px}
+.mrow{display:flex;gap:6px;flex-wrap:wrap}
+.mrow button{min-height:38px;padding:0 10px;font-size:14px}
+@media(max-width:560px){.mi{grid-template-columns:minmax(0,1fr)}.ph{width:100%;height:160px}.crow{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-menu" hidden>
+  <div class="mtools"><button class="g" id="mSave" type="button">Save menu</button><span id="mDirty" class="mute">All changes saved</span><button id="mAddItem" type="button">Add item</button><input id="mQ" type="search" placeholder="Find an item" style="width:auto;flex:1 1 160px" aria-label="Find an item"></div>
+  <form class="card" id="qa" style="display:grid;gap:10px;margin-bottom:14px;border-color:var(--gold)">
+    <h2 style="font-family:Cinzel,serif;color:var(--gold);font-size:18px">Add a new item</h2>
+    <div class="grid2">
+      <label>Name<input id="qaName" placeholder="Turkey Sausage Bowl" required></label>
+      <label>Section<select id="qaCat"></select></label>
+      <label>Price<input id="qaPrice" type="number" step="0.01" min="0" inputmode="decimal" placeholder="15.00" required></label>
+      <label>Copy choices &amp; add-ons from<select id="qaCopy"><option value="">None</option></select></label>
+    </div>
+    <label>Description<input id="qaDesc" placeholder="What's in it, in one line"></label>
+    <label class="pick" style="background:none;padding:0"><input type="checkbox" id="qaFeat"><span>Feature on the home screen</span></label>
+    <div><button class="g" type="submit">Add to menu</button> <span class="mute">Goes live right away. Add a photo and more sizes below.</span></div>
+  </form>
+  <details class="card" style="margin-bottom:14px"><summary style="cursor:pointer;min-height:32px">Menu sections</summary>
+    <div class="cats" id="mCats" style="margin-top:10px"></div><button type="button" id="mAddCat">Add section</button>
+  </details>
+  <div id="mItems"></div>
+</section>
+
+<style>
+.ctable{width:100%;border-collapse:collapse}
+.ctable th{text-align:left;font-size:13px;color:var(--mute);font-weight:400;padding:8px;border-bottom:1px solid var(--line)}
+.ctable td{padding:10px 8px;border-bottom:1px solid var(--line)}
+.ctable tr[data-c]{cursor:pointer}
+.ctable tr[data-c]:hover td{background:var(--card)}
+.cdet{display:grid;gap:10px;margin-bottom:16px}
+@media(max-width:640px){.ctable thead{display:none}.ctable tr{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid var(--line)}.ctable td{border:0;padding:2px 8px}.ctable td.h{display:none}}
+</style>
+<section id="v-customers" hidden>
+  <div class="filters"><label>Search<input id="cQ" type="search" placeholder="Name, phone or email"></label><button id="cCsv" type="button">Export CSV</button></div>
+  <div class="card cdet" id="cDet" hidden></div>
+  <table class="ctable"><thead><tr><th>Name</th><th>Phone</th><th class="h">Orders</th><th class="h">Spent</th><th class="h">Last order</th></tr></thead><tbody id="cList"></tbody></table>
+</section>
+
+</main>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=c=>'$'+(c/100).toFixed(2);
+const niceDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+const niceTime=t=>{if(!t)return'';const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+const fmtPhone=p=>{const d=String(p||'').replace(/\D/g,'').slice(-10);return d.length===10?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:p};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let TOKEN=ls.get('mgh-admin');
+let MENU={cats:[],items:[]},POPS=[],ORDERS=[],PHOTOS={},dirty=false,editPop=null,pSlots=[];
+
+function toast(t,err){const el=$('#toast');el.textContent=t;el.classList.toggle('err',!!err);el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3200)}
+let DEMO=false;
+async function api(path,opt={}){
+  if(DEMO)return mock(path,opt);
+  const r=await fetch('api/admin/'+path,{...opt,headers:{authorization:'Bearer '+TOKEN,...(opt.body&&!(opt.body instanceof Blob)?{'content-type':'application/json'}:{}),...(opt.headers||{})}});
+  if(r.status===401){lock();throw new Error('Admin key not accepted.')}
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||'Request failed.');
+  return d;
+}
+
+/* ---------- login ---------- */
+function lock(){if(DEMO){DEMO=false;MOCK.menu=null}TOKEN=null;ls.set('mgh-admin',null);$('#app').hidden=true;$('#login').hidden=false}
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();TOKEN=$('#tok').value.trim();$('#loginMsg').textContent='Checking…';
+  try{if(!TOKEN)throw new Error('Enter the admin key.');await api('ping');ls.set('mgh-admin',TOKEN);start()}
+  catch(err){$('#loginMsg').textContent=$('#demoBox').hidden?err.message:'No server is connected yet. Use the demo below.'}
+});
+$('#logout').addEventListener('click',lock);
+
+/* ---------- views ---------- */
+let view='orders';
+document.querySelector('.tabs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-view]');if(!b)return;
+  if(view==='menu'&&dirty&&b.dataset.view!=='menu')toast('Menu has unsaved changes.',1);
+  view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  ['orders','popups','menu','customers'].forEach(v=>$('#v-'+v).hidden=v!==view);
+  ({orders:loadOrders,popups:loadPops,menu:()=>{},customers:loadCustomers})[view]();
+});
+async function stats(){try{const s=await api('stats');$('#sActive').textContent=s.active;$('#sCust').textContent=s.customers;$('#sSales').textContent=money(s.sales30)}catch(e){}}
+
+/* ---------- orders ---------- */
+const NEXT={paid:['preparing','Start cooking','b'],preparing:['ready','Ready — alert customer','gr'],ready:['done','Picked up','g']};
+async function loadOrders(){
+  const pop=$('#oPop').value,st=$('#oStatus').value;
+  try{ORDERS=await api(`orders?status=${encodeURIComponent(st)}${pop?'&popup='+encodeURIComponent(pop):''}`)}catch(e){return toast(e.message,1)}
+  renderOrders();stats();
+}
+function renderOrders(){
+  const pop=$('#oPop').value;
+  if(pop){
+    const sum={};
+    for(const o of ORDERS)if(o.status!=='cancelled')for(const i of o.items){const k=i.name+' — '+[i.size!=='Bowl'&&i.size,i.opt].filter(Boolean).join(' · ');sum[k]=(sum[k]||0)+i.qty}
+    const rows=Object.entries(sum).sort((a,b)=>b[1]-a[1]);
+    $('#prep').hidden=false;
+    $('#prep').innerHTML=`<h3>Prep list · ${ORDERS.length} orders</h3>${rows.map(([k,n])=>`<div class="prow"><span>${esc(k)}</span><b>${n}</b></div>`).join('')||'<p class="mute">No orders yet.</p>'}`;
+  }else $('#prep').hidden=true;
+  $('#oList').innerHTML=ORDERS.length?ORDERS.map(o=>{const n=NEXT[o.status];return`
+    <article class="card ord ${esc(o.status)}">
+      <div class="hd"><span class="t">${o.slot?esc(niceTime(o.slot)):esc(niceDate(o.event_date))}</span><span class="chip">${esc(o.status)}</span></div>
+      <div><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}">${esc(fmtPhone(o.phone))}</a></div>
+      <div class="mute">${o.kind==='popup'?esc(o.popup_title||'Pop-up')+' · '+esc(niceDate(o.event_date)):`Catering · ${esc(o.how)} · ${esc(niceDate(o.event_date))} ${esc(niceTime(o.event_time))}${o.guests?' · '+o.guests+' guests':''}`}${o.address?'<br>'+esc(o.address):''}</div>
+      <ul>${o.items.map(i=>`<li>${i.qty} × ${esc(i.name)} <span class="mute">(${esc([i.size!=='Bowl'&&i.size,i.opt].filter(Boolean).join(' · '))})</span></li>`).join('')}</ul>
+      ${o.notes?`<div style="background:var(--card2);border-radius:8px;padding:8px"><b>Note:</b> ${esc(o.notes)}</div>`:''}
+      <div class="mute">${money(o.total_cents)} paid · #${esc(o.id.slice(0,8).toUpperCase())} · alerts: ${o.sms_ok?'text':''}${o.sms_ok&&o.push?' + ':''}${o.push?'push':''}${!o.sms_ok&&!o.push?'none':''}</div>
+      <div class="acts">${n?`<button class="${n[2]}" type="button" data-st="${esc(o.id)}" data-to="${n[0]}">${n[1]}</button>`:''}
+        ${['paid','preparing'].includes(o.status)?`<button class="r" type="button" data-st="${esc(o.id)}" data-to="cancelled">Cancel</button>`:''}
+        ${o.status==='ready'?`<button type="button" data-st="${esc(o.id)}" data-to="ready">Re-send alert</button>`:''}</div>
+    </article>`}).join(''):'<p class="mute">No orders here yet.</p>';
+}
+$('#oList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-st]');if(!b)return;
+  if(b.dataset.to==='cancelled'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to cancel';return}
+  b.disabled=true;
+  try{const r=await api(`orders/${b.dataset.st}/status`,{method:'POST',body:JSON.stringify({status:b.dataset.to})});
+    if(b.dataset.to==='ready')toast(r.sent.sms||r.sent.push?`Customer alerted by ${[r.sent.sms&&'text',r.sent.push&&'push'].filter(Boolean).join(' + ')}`:'Marked ready — no alert on file, give them a call.');
+    else if(b.dataset.to==='cancelled')toast('Cancelled. Refund it in your Stripe dashboard.');
+    loadOrders();
+  }catch(err){toast(err.message,1);b.disabled=false}
+});
+$('#oPop').addEventListener('change',loadOrders);$('#oStatus').addEventListener('change',loadOrders);$('#oRefresh').addEventListener('click',loadOrders);
+setInterval(()=>{if(TOKEN&&view==='orders'&&!document.hidden)loadOrders()},30000);
+
+/* ---------- pop-ups ---------- */
+async function loadPops(){
+  try{POPS=await api('popups')}catch(e){return toast(e.message,1)}
+  const cur=$('#oPop').value;
+  $('#oPop').innerHTML='<option value="">All pop-ups &amp; catering</option>'+POPS.map(p=>`<option value="${esc(p.id)}">${esc(niceDate(p.date))} · ${esc(p.place)}</option>`).join('');
+  $('#oPop').value=POPS.some(p=>p.id===cur)?cur:'';
+  $('#pList').innerHTML=POPS.map(p=>{const cap=p.slots.reduce((a,s)=>a+s.cap,0),used=p.slots.reduce((a,s)=>a+s.cap-s.left,0);return`
+    <div class="card pcard"><div class="info"><b>${esc(niceDate(p.date))} · ${esc(p.place)}</b> <span class="chip">${esc(p.status)}</span>
+      <div class="mute">${esc(p.title)} · ${p.orders} orders · closes ${esc(new Date(p.cutoff).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}))}</div>
+      <div class="bar" title="${used} of ${cap} pickup spots"><i style="width:${cap?Math.round(used/cap*100):0}%"></i></div>
+      ${Object.keys(p.limits||{}).length?`<div class="mute">${Object.entries(p.limits).map(([k,v])=>`${esc((MENU.items.find(i=>i.id===k)||{}).name||k)}: ${p.sold[k]||0}/${v}`).join(' · ')}</div>`:''}</div>
+      <button type="button" data-edit="${esc(p.id)}">Edit</button><button type="button" class="b" data-prep="${esc(p.id)}">Orders &amp; prep</button></div>`}).join('')||'<p class="mute">No pop-ups yet. Create your first one above.</p>';
+}
+function toLocalInput(iso){const d=new Date(iso);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+function renderSlots(){$('#pSlots').innerHTML=pSlots.map((s,i)=>`<span class="slot">${esc(niceTime(s.t))}<input type="number" min="1" value="${s.cap}" data-cap="${i}" aria-label="Orders at ${esc(niceTime(s.t))}"><button type="button" data-rm="${i}" aria-label="Remove ${esc(niceTime(s.t))}">×</button></span>`).join('')||'<span class="mute">No pickup times yet.</span>'}
+function renderPicks(p){
+  const full=$('#pFull').checked;
+  $('#pItems').innerHTML=MENU.items.map(i=>`<div class="pick"><input type="checkbox" data-pi="${esc(i.id)}" ${full||(p?.items||[]).includes(i.id)?'checked':''} ${full?'disabled':''} aria-label="Serve ${esc(i.name)}"><span>${esc(i.name)}</span><input type="number" min="0" placeholder="no cap" data-lim="${esc(i.id)}" value="${p?.limits?.[i.id]??''}" aria-label="Cap for ${esc(i.name)}"></div>`).join('');
+}
+function fillPop(p){
+  editPop=p?.id||null;$('#pFormTitle').textContent=p?'Edit pop-up':'New pop-up';$('#pDel').hidden=!p;
+  $('#pTitle').value=p?.title||'';$('#pPlace').value=p?.place||'';$('#pAddr').value=p?.address||'';$('#pDate').value=p?.date||'';
+  $('#pCut').value=p?toLocalInput(p.cutoff):'';$('#pStatus').value=p?.status||'open';$('#pNote').value=p?.note||'';
+  pSlots=p?p.slots.map(s=>({t:s.t,cap:s.cap})):[];$('#pFull').checked=!p?.items;renderSlots();renderPicks(p);
+}
+$('#gMake').addEventListener('click',()=>{
+  const [sh,sm]=$('#gStart').value.split(':').map(Number),[eh,em]=$('#gEnd').value.split(':').map(Number),step=Math.max(5,+$('#gEvery').value||30),cap=Math.max(1,+$('#gCap').value||10);
+  pSlots=[];for(let m=sh*60+sm;m<=eh*60+em&&pSlots.length<60;m+=step)pSlots.push({t:`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`,cap});renderSlots();
+});
+$('#pSlots').addEventListener('input',e=>{const i=e.target.dataset.cap;if(i!=null)pSlots[i].cap=+e.target.value||1});
+$('#pSlots').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i!=null){pSlots.splice(i,1);renderSlots()}});
+$('#pFull').addEventListener('change',()=>{const p=POPS.find(x=>x.id===editPop);renderPicks(p?{...p,items:p.items||MENU.items.map(i=>i.id)}:{items:MENU.items.map(i=>i.id)})});
+$('#pDate').addEventListener('change',()=>{if(!$('#pCut').value&&$('#pDate').value){const [y,m,d]=$('#pDate').value.split('-').map(Number);const c=new Date(y,m-1,d-1,20,0);$('#pCut').value=toLocalInput(c.toISOString())}});
+$('#pForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!$('#pDate').value||!$('#pCut').value||!$('#pPlace').value.trim())return toast('Add the venue, date and ordering cutoff.',1);
+  if(!pSlots.length)return toast('Build the pickup times first.',1);
+  const limits={};document.querySelectorAll('[data-lim]').forEach(i=>{if(i.value!=='')limits[i.dataset.lim]=+i.value});
+  const items=$('#pFull').checked?null:[...document.querySelectorAll('[data-pi]:checked')].map(i=>i.dataset.pi);
+  const body={title:$('#pTitle').value,place:$('#pPlace').value,address:$('#pAddr').value,date:$('#pDate').value,cutoff:new Date($('#pCut').value).toISOString(),status:$('#pStatus').value,note:$('#pNote').value,slots:pSlots,items,limits};
+  try{await api('popups'+(editPop?'/'+editPop:''),{method:editPop?'PUT':'POST',body:JSON.stringify(body)});toast('Pop-up saved');fillPop(null);loadPops()}catch(err){toast(err.message,1)}
+});
+$('#pNew').addEventListener('click',()=>fillPop(null));
+$('#pDel').addEventListener('click',async e=>{
+  const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}
+  delete b.dataset.sure;b.textContent='Delete';
+  try{await api('popups/'+editPop,{method:'DELETE'});toast('Deleted');fillPop(null);loadPops()}catch(err){toast(err.message,1)}
+});
+$('#pList').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit]'),pr=e.target.closest('[data-prep]');
+  if(ed){fillPop(POPS.find(p=>p.id===ed.dataset.edit));$('#pForm').scrollIntoView({behavior:'smooth'})}
+  if(pr){$('#oPop').value=pr.dataset.prep;$('#oStatus').value='';document.querySelector('[data-view=orders]').click()}
+});
+
+/* ---------- menu editor ---------- */
+const slug=s=>String(s).toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'item';
+const uniqId=name=>{let id=slug(name),n=2;while(MENU.items.some(x=>x.id===id))id=slug(name)+'-'+n++;return id};
+function renderQuick(){
+  $('#qaCat').innerHTML=MENU.cats.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  $('#qaCopy').innerHTML='<option value="">None</option>'+MENU.items.filter(i=>i.ch||i.ex).map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('');
+}
+$('#qa').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(dirty)return toast('Save or reload your other menu changes first.',1);
+  const name=$('#qaName').value.trim(),price=+$('#qaPrice').value;
+  if(!name||!(price>0))return toast('Add a name and a price.',1);
+  const src=MENU.items.find(i=>i.id===$('#qaCopy').value);
+  const it={id:uniqId(name),cat:$('#qaCat').value,name,d:$('#qaDesc').value.trim(),o:[[src?.o.length===1?src.o[0][0]:'Plate',price]]};
+  if(src?.ch)it.ch=JSON.parse(JSON.stringify(src.ch));if(src?.ex)it.ex=JSON.parse(JSON.stringify(src.ex));if($('#qaFeat').checked)it.feat=true;
+  const last=MENU.items.map(x=>x.cat).lastIndexOf(it.cat);MENU.items.splice(last+1,0,it);
+  try{MENU=await api('menu',{method:'PUT',body:JSON.stringify(MENU)});dirty=false;$('#mDirty').textContent='Saved — live on the app now';$('#mDirty').className='mute';$('#qa').reset();renderCats();renderItems();renderQuick();
+    document.getElementById('mi-'+it.id)?.scrollIntoView({behavior:'smooth',block:'center'});toast(name+' is live')}
+  catch(err){MENU.items=MENU.items.filter(x=>x!==it);toast(err.message,1)}
+});
+function markDirty(){dirty=true;$('#mDirty').textContent='Unsaved changes';$('#mDirty').className='dirty'}
+function renderCats(){
+  $('#mCats').innerHTML=MENU.cats.map((c,i)=>`<div class="crow"><input value="${esc(c.name)}" data-cn="${i}" aria-label="Section name"><input value="${esc(c.note||'')}" placeholder="Note (optional)" data-cnote="${i}" aria-label="Section note"><button type="button" data-crm="${i}" aria-label="Remove section ${esc(c.name)}">×</button></div>`).join('');
+}
+function renderItems(){
+  const q=$('#mQ').value.trim().toLowerCase();
+  $('#mItems').innerHTML=MENU.cats.map(c=>{
+    const items=MENU.items.map((it,i)=>[it,i]).filter(([it])=>it.cat===c.id&&(!q||it.name.toLowerCase().includes(q)));
+    if(!items.length&&q)return'';
+    return `<h3 style="font-family:Cinzel,serif;color:var(--gold);margin:18px 0 10px">${esc(c.name)}</h3>`+items.map(([it,i])=>{const ph=PHOTOS[it.id];return`
+    <div class="card mi ${it.off?'off':''}" id="mi-${esc(it.id)}">
+      <label class="ph" title="Upload photo">${ph?`<img src="media/menu/${esc(it.id)}.${esc(ph.ext)}?v=${esc(ph.v)}" alt="">`:'Add photo'}<input type="file" accept="image/jpeg,image/png,image/webp" data-photo="${esc(it.id)}" hidden></label>
+      <div class="mf">
+        <div class="grid2"><label>Name<input value="${esc(it.name)}" data-f="name" data-i="${i}"></label>
+          <label>Section<select data-f="cat" data-i="${i}">${MENU.cats.map(x=>`<option value="${esc(x.id)}" ${x.id===it.cat?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+          <label>Badge<input value="${esc(it.t||'')}" placeholder="House favorite" data-f="t" data-i="${i}"></label></div>
+        <label>Description<input value="${esc(it.d||'')}" data-f="d" data-i="${i}"></label>
+        <div class="grid2">
+          <label>Choices — one per line, like <i>Flavor: Spicy, Garlic Parmesan</i><textarea data-chs="${i}" rows="2">${esc((it.ch||[]).map(g=>g.n+': '+g.o.join(', ')).join('\n'))}</textarea></label>
+          <label>Add-ons — one per line, like <i>Extra egg 1.00</i><textarea data-exs="${i}" rows="2">${esc((it.ex||[]).map(e=>e[0]+' '+Number(e[1]).toFixed(2)).join('\n'))}</textarea></label>
+        </div>
+        <div class="opts">${it.o.map((o,j)=>`<div class="opt"><input value="${esc(o[0])}" data-ol="${i}:${j}" aria-label="Size name"><input type="number" step="0.01" min="0" value="${o[1]}" data-op="${i}:${j}" aria-label="Price"><button type="button" data-orm="${i}:${j}" aria-label="Remove size">×</button></div>`).join('')}</div>
+        <div class="mrow"><button type="button" data-oadd="${i}">Add size</button>
+          <button type="button" data-off="${i}" class="${it.off?'g':''}">${it.off?'Sold out — tap to bring back':'Mark sold out'}</button>
+          <button type="button" data-feat="${i}" class="${it.feat?'b':''}">${it.feat?'Featured ✓':'Feature on home'}</button>
+          <button type="button" data-dup="${i}">Duplicate</button>
+          <button type="button" data-up="${i}" aria-label="Move up">↑</button><button type="button" data-dn="${i}" aria-label="Move down">↓</button>
+          ${ph?`<button type="button" data-phrm="${esc(it.id)}">Remove photo</button>`:''}
+          <button type="button" class="r" data-irm="${i}">Delete</button></div>
+      </div>
+    </div>`}).join('');
+  }).join('');
+}
+async function loadMenu(){
+  if(DEMO){if(!MOCK.menu)MOCK.menu=await (await fetch('menu.json')).json();MENU=JSON.parse(JSON.stringify(MOCK.menu));PHOTOS={};dirty=false;$('#mDirty').textContent='All changes saved';$('#mDirty').className='mute';renderCats();renderItems();renderQuick();return}
+  try{MENU=await (await fetch('api/menu',{cache:'no-store'})).json()}catch(e){}
+  try{PHOTOS=await (await fetch('api/photos',{cache:'no-store'})).json()}catch(e){}
+  dirty=false;$('#mDirty').textContent='All changes saved';$('#mDirty').className='mute';renderCats();renderItems();renderQuick();
+}
+$('#mCats').addEventListener('input',e=>{const n=e.target.dataset.cn,t=e.target.dataset.cnote;if(n!=null)MENU.cats[n].name=e.target.value;if(t!=null)MENU.cats[t].note=e.target.value;markDirty()});
+$('#mCats').addEventListener('change',renderItems);
+$('#mCats').addEventListener('click',e=>{const i=e.target.dataset.crm;if(i==null)return;const c=MENU.cats[i];if(MENU.items.some(x=>x.cat===c.id))return toast('Move or delete the items in that section first.',1);MENU.cats.splice(i,1);markDirty();renderCats();renderItems()});
+$('#mAddCat').addEventListener('click',()=>{const name='New section';let id=slug(name),n=2;while(MENU.cats.some(c=>c.id===id))id=slug(name)+'-'+n++;MENU.cats.push({id,name});markDirty();renderCats();renderItems()});
+$('#mAddItem').addEventListener('click',()=>{if(!MENU.cats.length)return toast('Add a menu section first.',1);let id='new-item',n=2;while(MENU.items.some(i=>i.id===id))id='new-item-'+n++;MENU.items.push({id,cat:MENU.cats[0].id,name:'New item',d:'',o:[['Plate',10]]});markDirty();$('#mQ').value='';renderItems();toast(`Added to ${MENU.cats[0].name}`)});
+$('#mQ').addEventListener('input',renderItems);
+$('#mItems').addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.f){const it=MENU.items[d.i];it[d.f]=t.value;if(d.f==='t'&&!t.value)delete it.t;markDirty();if(d.f==='cat')renderItems();return}
+  if(d.chs){const it=MENU.items[d.chs];const ch=t.value.split('\n').map(l=>l.split(':')).filter(x=>x.length>1&&x[0].trim()).map(([n,...r])=>({n:n.trim(),o:r.join(':').split(',').map(v=>v.trim()).filter(Boolean)})).filter(g=>g.o.length);ch.length?it.ch=ch:delete it.ch;markDirty();return}
+  if(d.exs){const it=MENU.items[d.exs];const ex=t.value.split('\n').map(l=>l.trim().match(/^(.+?)\s+\$?(\d+(?:\.\d+)?)$/)).filter(Boolean).map(m=>[m[1].trim(),+m[2]]);ex.length?it.ex=ex:delete it.ex;markDirty();return}
+  if(d.ol){const [i,j]=d.ol.split(':');MENU.items[i].o[j][0]=t.value;markDirty()}
+  if(d.op){const [i,j]=d.op.split(':');MENU.items[i].o[j][1]=Number(t.value);markDirty()}
+});
+$('#mItems').addEventListener('change',async e=>{
+  const id=e.target.dataset.photo;if(!id||!e.target.files[0])return;
+  if(dirty&&MENU.items.find(i=>i.id===id)?.id.startsWith('new-item'))return toast('Save the menu before adding a photo to a new item.',1);
+  const f=e.target.files[0];if(f.size>5e6)return toast('Photo must be under 5 MB.',1);
+  toast('Uploading photo…');
+  try{const blob=await shrink(f);await api('photo/'+id,{method:'PUT',body:blob,headers:{'content-type':blob.type}});PHOTOS=await (await fetch('api/photos',{cache:'no-store'})).json();renderItems();toast('Photo saved')}catch(err){toast(err.message,1)}
+});
+async function shrink(file){ // resize to 1200px JPEG before upload
+  try{const bmp=await createImageBitmap(file);const s=Math.min(1,1200/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.82))}catch(e){return file}
+}
+$('#mItems').addEventListener('click',async e=>{
+  const d=e.target.closest('button')?.dataset;if(!d)return;
+  const I=MENU.items;
+  if(d.oadd!=null){I[d.oadd].o.push(['Size',0]);markDirty();renderItems()}
+  else if(d.orm){const [i,j]=d.orm.split(':');if(I[i].o.length<2)return toast('An item needs at least one size.',1);I[i].o.splice(j,1);markDirty();renderItems()}
+  else if(d.dup!=null){const src=I[d.dup],copy=JSON.parse(JSON.stringify(src));copy.name='Copy of '+src.name;copy.id=uniqId(copy.name);delete copy.off;I.splice(+d.dup+1,0,copy);markDirty();renderItems();document.getElementById('mi-'+copy.id)?.scrollIntoView({behavior:'smooth',block:'center'});toast('Copied — rename it, set the price, then Save menu')}
+  else if(d.feat!=null){I[d.feat].feat?delete I[d.feat].feat:I[d.feat].feat=true;markDirty();renderItems()}
+  else if(d.off!=null){I[d.off].off?delete I[d.off].off:I[d.off].off=true;markDirty();renderItems()}
+  else if(d.up!=null||d.dn!=null){const i=+(d.up??d.dn),cat=I[i].cat,step=d.up!=null?-1:1;let j=i+step;while(I[j]&&I[j].cat!==cat)j+=step;if(I[j]){[I[i],I[j]]=[I[j],I[i]];markDirty();renderItems()}}
+  else if(d.irm!=null){const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again';return}I.splice(d.irm,1);markDirty();renderItems()}
+  else if(d.phrm){try{await api('photo/'+d.phrm,{method:'DELETE'});delete PHOTOS[d.phrm];renderItems();toast('Photo removed')}catch(err){toast(err.message,1)}}
+});
+$('#mSave').addEventListener('click',async()=>{
+  for(const it of MENU.items){if(it.id.startsWith('new-item')){let id=slug(it.name),n=2;while(MENU.items.some(x=>x!==it&&x.id===id))id=slug(it.name)+'-'+n++;it.id=id}}
+  for(const c of MENU.cats){if(c.id.startsWith('new-section')){const old=c.id;let id=slug(c.name),n=2;while(MENU.cats.some(x=>x!==c&&x.id===id))id=slug(c.name)+'-'+n++;c.id=id;MENU.items.forEach(i=>{if(i.cat===old)i.cat=id})}}
+  const bad=MENU.items.find(i=>!i.name.trim()||i.o.some(o=>!o[0].trim()||!(o[1]>0)));
+  if(bad)return toast(`Check "${bad.name||'an item'}": every size needs a name and a price.`,1);
+  try{MENU=await api('menu',{method:'PUT',body:JSON.stringify(MENU)});dirty=false;$('#mDirty').textContent='Saved — live on the app now';$('#mDirty').className='mute';renderCats();renderItems();renderQuick();toast('Menu saved')}catch(err){toast(err.message,1)}
+});
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+/* ---------- customers ---------- */
+let cTimer;
+async function loadCustomers(){
+  let list;try{list=await api('customers?q='+encodeURIComponent($('#cQ').value))}catch(e){return toast(e.message,1)}
+  $('#cList').innerHTML=list.map(c=>`<tr data-c="${esc(c.id)}" tabindex="0"><td><b>${esc(c.name)}</b>${c.sms_ok?' <span class="chip">texts</span>':''}</td><td>${esc(fmtPhone(c.phone))}</td><td class="h">${c.order_count}</td><td class="h">${money(c.total_cents)}</td><td class="h">${c.last_order?esc(new Date(c.last_order).toLocaleDateString()):'—'}</td></tr>`).join('')||'<tr><td colspan="5" class="mute">No customers yet. They appear here after their first paid order.</td></tr>';
+}
+async function showCustomer(id){
+  let c;try{c=await api('customers/'+id)}catch(e){return toast(e.message,1)}
+  const d=$('#cDet');d.hidden=false;
+  d.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h2 style="font-size:22px">${esc(c.name)}</h2>
+    <div class="mute"><a href="tel:${esc(c.phone)}">${esc(fmtPhone(c.phone))}</a>${c.email?' · '+esc(c.email):''} · since ${esc(new Date(c.created).toLocaleDateString())}</div></div>
+    <div><b style="font-size:22px;color:var(--gold)">${money(c.total_cents)}</b><div class="mute">${c.order_count} orders</div></div></div>
+    <label>Private notes (allergies, regular order, preferences)<textarea id="cNotes">${esc(c.notes||'')}</textarea></label>
+    <label class="pick" style="background:none;padding:0"><input type="checkbox" id="cSms" ${c.sms_ok?'checked':''}><span>Customer agreed to order texts</span></label>
+    <div style="display:flex;gap:8px"><button class="g" type="button" id="cSave">Save notes</button><button type="button" id="cClose">Close</button></div>
+    <div>${c.orders.map(o=>`<div class="prow"><span>${esc(new Date(o.created).toLocaleDateString())} · ${o.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')}</span><span>${money(o.total_cents)} <span class="chip">${esc(o.status)}</span></span></div>`).join('')}</div>`;
+  $('#cSave').onclick=async()=>{try{await api('customers/'+id,{method:'PATCH',body:JSON.stringify({notes:$('#cNotes').value,smsOk:$('#cSms').checked})});toast('Saved');loadCustomers()}catch(e){toast(e.message,1)}};
+  $('#cClose').onclick=()=>d.hidden=true;
+  d.scrollIntoView({behavior:'smooth'});
+}
+$('#cQ').addEventListener('input',()=>{clearTimeout(cTimer);cTimer=setTimeout(loadCustomers,250)});
+$('#cList').addEventListener('click',e=>{const r=e.target.closest('[data-c]');if(r&&!e.target.closest('a'))showCustomer(r.dataset.c)});
+$('#cList').addEventListener('keydown',e=>{const r=e.target.closest('[data-c]');if(r&&e.key==='Enter')showCustomer(r.dataset.c)});
+$('#cCsv').addEventListener('click',async()=>{
+  try{const r=await api('customers.csv');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.csv],{type:'text/csv'}));a.download=r.savedTo.split('/').pop();document.body.append(a);a.click();a.remove();
+    toast('Exported · copy saved to the bucket');
+  }catch(e){toast(e.message,1)}
+});
+
+/* ---------- demo kitchen (preview only, in memory) ---------- */
+const MOCK={};
+function seed(){
+  const d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));
+  const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const cut=new Date(d);cut.setHours(15,0,0,0);const now=new Date().toISOString();
+  MOCK.popups=[{id:'p1',title:'Saturday Spicy Bowls Pop-Up',place:'Sample venue',address:'',date:ds,cutoff:cut.toISOString(),slots:JSON.stringify([{t:'17:30',cap:12},{t:'18:00',cap:12},{t:'18:30',cap:12},{t:'19:00',cap:12}]),items:null,limits:JSON.stringify({'bowl-all3':30,'bowl-shrimp':24}),note:'Sample pop-up',status:'open',created:now}];
+  const C=[['c1','Sample Customer A','+18165550101',1,'Allergic to shellfish'],['c2','Sample Customer B','+18165550102',1,''],['c3','Sample Customer C','+18165550103',0,'Regular, always Garlic Parmesan'],['c4','Sample Customer D','+18165550104',1,''],['c5','Sample Customer E','+18165550105',1,'']];
+  MOCK.customers=C.map(([id,name,phone,sms_ok,notes])=>({id,name,phone,email:null,sms_ok,notes,order_count:0,total_cents:0,created:now,last_order:null}));
+  const B=(id,name,c,opt)=>({id,name,size:'Bowl',qty:1,cents:c,opt});
+  const O=[['o1','c1','17:30','paid',[B('bowl-chicken','Chicken Bowl',1500,'Spicy · Doritos'),B('bowl-sausage','Sausage Bowl',1400,'Spicy · Ruffles · Extra egg')],'Extra napkins'],
+    ['o2','c2','17:30','preparing',[{...B('bowl-all3','All 3 Meats Bowl',2100,'Garlic Parmesan · Doritos · Extra chips'),qty:2}],''],
+    ['o3','c3','18:00','paid',[B('bowl-shrimp','Shrimp Bowl',1700,'Garlic Parmesan · Ruffles')],''],
+    ['o4','c4','18:00','ready',[B('bowl-chicken','Chicken Bowl',1500,'Spicy · Ruffles'),{id:'cobbler',name:'Peach Cobbler',size:'Cup',qty:2,cents:600}],''],
+    ['o5','c5','18:30','paid',[{...B('bowl-all3','All 3 Meats Bowl',2000,'Spicy · Doritos'),qty:3}],'Pick up for my crew']];
+  MOCK.orders=O.map(([id,cid,slot,status,items,notes],n)=>({id:id+'-demo-'+(1000+n),customer_id:cid,kind:'popup',popup_id:'p1',slot,items:JSON.stringify(items),total_cents:items.reduce((a,i)=>a+i.cents*i.qty,0),status,how:'Pickup',event_date:ds,event_time:slot,guests:null,address:null,notes,push:n%2?'{}':null,created:now,updated:now}));
+  for(const o of MOCK.orders){const c=MOCK.customers.find(x=>x.id===o.customer_id);c.order_count++;c.total_cents+=o.total_cents;c.last_order=now}
+}
+function mAvail(p){const per={},sold={};for(const o of MOCK.orders)if(o.popup_id===p.id&&o.status!=='cancelled'){per[o.slot]=(per[o.slot]||0)+1;for(const i of JSON.parse(o.items))sold[i.id]=(sold[i.id]||0)+i.qty}
+  return{slots:JSON.parse(p.slots).map(s=>({...s,left:Math.max(0,s.cap-(per[s.t]||0))})),sold,orders:MOCK.orders.filter(o=>o.popup_id===p.id&&o.status!=='cancelled').length}}
+async function mock(path,opt={}){
+  await new Promise(r=>setTimeout(r,120));
+  const M=opt.method||'GET',body=opt.body&&typeof opt.body==='string'?JSON.parse(opt.body):null;
+  const [p,qs]=path.split('?'),q=new URLSearchParams(qs||'');let m;
+  const join=o=>{const c=MOCK.customers.find(x=>x.id===o.customer_id),pu=MOCK.popups.find(x=>x.id===o.popup_id);return{...o,name:c.name,phone:c.phone,sms_ok:c.sms_ok,popup_title:pu?.title,items:JSON.parse(o.items),push:!!o.push}};
+  if(p==='ping')return{ok:true};
+  if(p==='stats')return{customers:MOCK.customers.length,active:MOCK.orders.filter(o=>['paid','preparing','ready'].includes(o.status)).length,sales30:MOCK.orders.filter(o=>o.status!=='cancelled').reduce((a,o)=>a+o.total_cents,0)};
+  if(p==='orders'){const st=q.get('status'),pop=q.get('popup');return MOCK.orders.filter(o=>(!pop||o.popup_id===pop)&&(st==='active'?['paid','preparing','ready'].includes(o.status):st?o.status===st:o.status!=='pending')).sort((a,b)=>a.slot.localeCompare(b.slot)).map(join)}
+  if((m=p.match(/^orders\/(.+)\/status$/))){const o=MOCK.orders.find(x=>x.id===m[1]);o.status=body.status;const c=MOCK.customers.find(x=>x.id===o.customer_id);return{ok:true,sent:{sms:body.status==='ready'&&!!c.sms_ok,push:body.status==='ready'&&!!o.push}}}
+  if(p==='popups'&&M==='GET')return MOCK.popups.map(x=>{const a=mAvail(x);return{...x,slots:a.slots,items:x.items?JSON.parse(x.items):null,limits:x.limits?JSON.parse(x.limits):{},sold:a.sold,orders:a.orders}});
+  if((m=p.match(/^popups(?:\/(.+))?$/))&&(M==='POST'||M==='PUT')){if(!body.place||!body.date)throw new Error('Add the venue and date.');const rec={title:body.title||'Pop-Up',place:body.place,address:body.address,date:body.date,cutoff:body.cutoff,slots:JSON.stringify(body.slots),items:body.items?JSON.stringify(body.items):null,limits:Object.keys(body.limits||{}).length?JSON.stringify(body.limits):null,note:body.note,status:body.status};
+    if(m[1])Object.assign(MOCK.popups.find(x=>x.id===m[1]),rec);else MOCK.popups.unshift({id:'p'+Date.now(),created:new Date().toISOString(),...rec});return{ok:true}}
+  if((m=p.match(/^popups\/(.+)$/))&&M==='DELETE'){if(MOCK.orders.some(o=>o.popup_id===m[1]))throw new Error('This pop-up has orders. Close it instead of deleting.');MOCK.popups=MOCK.popups.filter(x=>x.id!==m[1]);return{ok:true}}
+  if(p==='menu'&&M==='PUT'){MOCK.menu=JSON.parse(JSON.stringify(body));return JSON.parse(JSON.stringify(body))}
+  if(p.startsWith('photo/'))throw new Error('Photo uploads work once the app is live.');
+  if(p==='customers'){const s=(q.get('q')||'').toLowerCase();return MOCK.customers.filter(c=>(c.name+c.phone).toLowerCase().includes(s))}
+  if((m=p.match(/^customers\/(.+)$/))){const c=MOCK.customers.find(x=>x.id===m[1]);if(M==='PATCH'){c.notes=body.notes;c.sms_ok=body.smsOk?1:0;return{ok:true}}
+    return{...c,orders:MOCK.orders.filter(o=>o.customer_id===c.id).map(o=>({...o,items:JSON.parse(o.items)}))}}
+  if(p==='customers.csv')throw new Error('CSV export works once the app is live.');
+  throw new Error('Not available in the demo.');
+}
+$('#demoBtn').addEventListener('click',()=>{DEMO=true;seed();TOKEN='demo';start();toast('Demo kitchen: sample data, nothing is saved')});
+fetch('api/config',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0}).catch(()=>{$('#demoBox').hidden=false});
+
+/* ---------- start ---------- */
+async function start(){$('#login').hidden=true;$('#app').hidden=false;await loadMenu();await loadPops();loadOrders();fillPop(null)}
+if(TOKEN&&TOKEN!=='demo')api('ping').then(start).catch(()=>{});
+}
+</script>
+</body>
+</html>

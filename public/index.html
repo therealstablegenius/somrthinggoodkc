@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Gifted Hands Catering</title>
+<meta name="claude:search" content="A mobile ordering app for a soul food pop-up and catering business with featured spicy bowls. Customers build spicy bowls with their choice of meat, flavor, chips and extras, pick an upcoming pop-up and pickup time, choose plates, sides, trays and desserts, then pay ahead and get a text or phone alert when the order is ready. Black and gold styling with royal blue accents, installable as a home screen app.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Playball&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0d;--card:#16161a;--line:#2b2a26;--ink:#f4efe4;--mute:#b5ad9c;--gold:#e0b24f;--gold2:#a77a22;--blue:#2346e0;--navy:#14205f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lato,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{margin:0;line-height:1.05}
+.script{font-family:Playball,cursive;color:var(--gold);font-weight:400}
+.caps{font-family:Cinzel,Georgia,serif;letter-spacing:.04em}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.note{color:var(--mute);font-size:13px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:rgba(11,11,13,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:8px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;text-decoration:none;color:var(--ink)}
+.brand img{width:36px;height:36px;border-radius:50%}
+.brand b{font-family:Playball,cursive;font-weight:400;font-size:22px;color:var(--gold);white-space:nowrap}
+.pill{border:1px solid var(--gold2);background:none;border-radius:99px;padding:0 14px;min-height:44px;color:var(--gold);text-decoration:none;display:inline-flex;align-items:center}
+.cartbtn{background:var(--gold);color:#111;border:0;font-weight:700;gap:8px}
+.cartbtn span{background:#111;color:var(--gold);border-radius:99px;padding:0 8px;font-size:14px}
+@media(max-width:420px){.brand b{font-size:19px}#mineLink{display:none}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top"><img src="icons/icon-192.png" alt=""><b>My Gifted Hands</b></a>
+  <button class="pill" id="installBtn" hidden>Install</button>
+  <a class="pill" id="mineLink" href="order.html">My orders</a>
+  <button class="pill cartbtn" id="cartBtn" aria-label="Open your order">Order <span id="cartCount">0</span></button>
+</div></header>
+<div id="demoBar" hidden style="background:var(--navy);border-bottom:1px solid #2b3a8f;font-size:14px"><div class="wrap" style="padding-block:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+  <span style="flex:1 1 260px"><b style="color:var(--gold)">App preview.</b> Tap around and place a test order. Payment and texts are simulated, and nothing is charged.</span>
+  <a class="pill" href="kitchen.html" style="min-height:38px">See the kitchen screen</a></div></div>
+
+<style>
+.hero{background:radial-gradient(circle at 70% 40%,#1b2a7a 0,#0b0b0d 60%);border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding-block:28px}
+.hero img{width:100%;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);border:1px solid var(--gold2)}
+.hero h1{font-size:clamp(36px,6vw,54px)}
+.hero h1 .script{display:block;font-size:1.15em}
+.hero h1 .caps{display:block;color:#e9e6df;font-size:.62em;margin-top:6px}
+.hero p{color:var(--mute);max-width:48ch}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.cta a,.cta button{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:99px;text-decoration:none;font-weight:700;border:0}
+.a1{background:var(--gold);color:#111}.a2{border:1px solid var(--blue)!important;color:#dfe5ff;background:var(--navy)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero img{order:-1;max-height:44vh;object-fit:cover;object-position:top}}
+</style>
+<section class="hero" id="top"><div class="wrap">
+  <div>
+    <h1><span class="script">My Gifted Hands</span><span class="caps">Catering</span></h1>
+    <p class="script" style="font-size:26px;margin:10px 0 4px">Taste the love in every bite</p>
+    <p>Soul food made from scratch, from Sunday dinner plates to spicy bowls with real heat. Catch us at pop-ups around town: order ahead, pay online, pick a pickup time, and we'll let you know the second it's ready. Catering for cookouts, reunions, parties and family meals too.</p>
+    <div class="cta"><a class="a1" href="#featured">Try a spicy bowl</a><a class="a2" href="#popups">Pop-up schedule</a></div>
+  </div>
+  <img src="hero.jpg" alt="My Gifted Hands Catering flier: the chef in a black chef's coat with ribs, mac and cheese, greens and wings">
+</div></section>
+
+
+<style>
+.feat{background:linear-gradient(180deg,#2a0d06 0,#140806 70%,var(--bg));border-bottom:1px solid var(--line);padding:30px 0}
+.feat h2{font-size:clamp(36px,6vw,52px);color:#ff8a3d}
+.feat .sub{color:#f2c9a8;margin:6px 0 0;max-width:60ch}
+.frow{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 2px 8px;scrollbar-width:thin}
+.fcard{flex:0 0 min(300px,82%);scroll-snap-align:start;background:#1c0f0b;border:1px solid #5a2a14;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.fcard img,.fcard .art{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.fcard .art{background:radial-gradient(circle at 50% 70%,#7a2a0c,#2a0d06 70%);display:grid;place-items:center}
+.fcard .in{padding:14px 16px 16px;display:grid;gap:8px;flex:1}
+.fcard h3{font-size:20px}
+.fcard p{margin:0;color:#e6cbb8;font-size:15px}
+.heat{display:flex;gap:6px}
+.heat button{flex:1;min-height:40px;border-radius:99px;border:1px solid #5a2a14;background:none;color:#f2c9a8;font-weight:700;font-size:14px}
+.heat button[aria-pressed=true]{background:#e4572e;border-color:#e4572e;color:#fff}
+.fbuy{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fbuy b{font-size:22px;color:var(--gold)}
+.fbuy .add{background:#ff8a3d}
+.cg{display:grid;gap:4px}.cg>span{font-size:13px;color:var(--mute)}
+.exr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}.exr small{color:var(--mute)}
+.exr .qty button{width:34px;height:34px}
+.item .heat button{border-color:var(--line);color:var(--ink)}
+.fnav{display:flex;gap:8px;justify-content:flex-end}
+.fnav button{width:44px;height:44px;border-radius:50%;border:1px solid #5a2a14;background:none;color:#f2c9a8;font-size:20px}
+</style>
+<section class="feat" id="featured"><div class="wrap">
+  <h2 class="script">Spicy Bowls</h2>
+  <p class="sub">Pick your meat, then your flavor: Spicy or Garlic Parmesan. Every bowl comes with 1 egg and a bag of Doritos or Ruffles. Extra eggs and chips are $1.</p>
+  <div class="frow" id="featList" tabindex="0" aria-label="Featured spicy bowls"></div>
+  <div class="fnav"><button type="button" id="fPrev" aria-label="Previous bowl">‹</button><button type="button" id="fNext" aria-label="Next bowl">›</button></div>
+</div></section>
+
+<style>
+.pops{padding:30px 0 10px}
+.pops h2,.menu h2{font-size:clamp(32px,5vw,44px)}
+.popgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;margin-top:14px}
+.pop{background:linear-gradient(160deg,var(--navy),#0f1640);border:1px solid #2b3a8f;border-radius:18px;padding:18px;display:grid;gap:8px;text-align:left;color:var(--ink);width:100%}
+.pop[aria-pressed=true]{border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(224,178,79,.18)}
+.pop .when{font-family:Cinzel,serif;color:var(--gold);font-size:20px}
+.pop .where{font-weight:700;font-size:17px}
+.pop .meta{color:#c9cfef;font-size:14px}
+.pop .badge{justify-self:start;background:var(--gold);color:#111;font-weight:700;font-size:13px;border-radius:99px;padding:2px 10px}
+.pop .badge.off{background:#3a3a3a;color:#ddd}
+.nopop{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:18px;color:var(--mute)}
+</style>
+<section class="pops" id="popups"><div class="wrap">
+  <h2 class="script">Upcoming pop-ups</h2>
+  <p class="note" id="popNote"></p>
+  <div class="popgrid" id="popList"></div>
+</div></section>
+
+<style>
+.menu{padding:20px 0 60px}
+.tools{position:sticky;top:61px;z-index:10;background:var(--bg);padding:10px 0;display:grid;gap:10px}
+.for{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.for b{color:var(--gold)}
+.tools input{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
+.tabs button[aria-pressed=true]{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
+.cat{margin-top:26px}
+.cat h3{font-family:Cinzel,serif;font-size:22px;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:8px}
+.cat>p{color:var(--mute);margin:6px 0 0;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.item img{width:100%;aspect-ratio:16/10;object-fit:cover;background:#222}
+.item .in{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.item h4{font-size:18px}
+.item .d{color:var(--mute);font-size:15px;flex:1;margin:0}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:13px;color:#dfe5ff;background:var(--navy);border-radius:99px;padding:2px 10px}
+.tag.low{background:#5a3b07;color:#ffd98a}.tag.out{background:#3a3a3a;color:#ddd}
+.row{display:flex;gap:8px;align-items:center}
+.row select{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0f0f12;padding:0 10px}
+.add{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--gold);color:#111;font-weight:700}
+.add:disabled{background:#333;color:#888;cursor:not-allowed}
+.add.ok{background:var(--blue);color:#fff}
+.empty{color:var(--mute);padding:24px 0}
+</style>
+<main class="menu" id="menu"><div class="wrap">
+  <h2 class="script">The menu</h2>
+  <p class="note" id="menuNote"></p>
+  <div class="tools">
+    <div class="for" id="forLine"></div>
+    <input id="q" type="search" placeholder="Search the menu (greens, cobbler…)" aria-label="Search the menu">
+    <div class="tabs" id="tabs" role="toolbar" aria-label="Menu sections"></div>
+  </div>
+  <div id="list"></div>
+</div></main>
+
+<style>
+.cater{background:var(--navy);border-top:3px solid var(--gold)}
+.cater .wrap{padding-block:36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.cater h2{font-size:clamp(32px,5vw,46px)}
+.steps{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{background:rgba(0,0,0,.25);border-radius:12px;padding:12px 14px;display:flex;gap:12px}
+.steps b{color:var(--gold);font-family:Cinzel,serif;font-size:20px}
+@media(max-width:760px){.cater .wrap{grid-template-columns:minmax(0,1fr)}}
+footer{padding:28px 0 60px;color:var(--mute);font-size:14px;text-align:center}
+footer a{color:var(--gold)}
+</style>
+<section class="cater" id="cater"><div class="wrap">
+  <div>
+    <h2 class="script">Feeding a crowd?</h2>
+    <p>Party trays and family packs for events, by the half pan (about 10–12 people) or full pan (about 20–25). Pick your date, pay ahead, and choose pickup or delivery.</p>
+    <p class="cta"><button class="a1" type="button" id="caterBtn">Start a catering order</button></p>
+  </div>
+  <ol class="steps">
+    <li><b>1</b><span>Choose a pop-up and pickup time, or a catering date.</span></li>
+    <li><b>2</b><span>Add your food and pay securely online.</span></li>
+    <li><b>3</b><span>Get a text or phone alert when it's ready. Walk up, grab it, go.</span></li>
+  </ol>
+</div></section>
+<footer id="foot"><p class="script" style="font-size:24px;margin:0">Good food… great mood…</p><p>My Gifted Hands Catering · Pop-ups and catering</p></footer>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:50;display:none}
+.sheet.open{display:block}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.panel{position:absolute;right:0;top:0;bottom:0;width:min(480px,100%);background:#111114;border-left:1px solid var(--gold2);display:flex;flex-direction:column}
+.ph{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ph h2{flex:1;font-size:30px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;font-size:22px}
+.pb{overflow:auto;padding:16px;flex:1}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{min-height:42px;border:0;border-radius:9px;background:none;color:var(--mute);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--gold);color:#111}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slots button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.slots button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.slots button:disabled{opacity:.4;text-decoration:line-through}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.line small{color:var(--mute)}
+.line.bad small{color:#ff9b8a}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card)}
+.tot{display:flex;justify-content:space-between;font-size:20px;font-weight:700;margin:14px 0 4px}
+.tot span:last-child{color:var(--gold)}
+fieldset{border:0;padding:0;margin:14px 0 0;display:grid;gap:10px}
+legend{font-family:Cinzel,serif;color:var(--gold);font-size:16px;margin-bottom:6px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.pb input:not([type=checkbox]),.pb select,.pb textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 12px;width:100%}
+.chk{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--gold);flex:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.send{display:grid;gap:8px;padding:16px;border-top:1px solid var(--line)}
+.send button,.send a{min-height:50px;border-radius:12px;border:0;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.b1{background:var(--gold);color:#111}.b2{background:var(--blue);color:#fff}.b3{background:var(--card);color:var(--ink);border:1px solid var(--line)!important}
+.send button:disabled{opacity:.6}
+.msg{font-size:14px;color:var(--mute);text-align:center;min-height:1.4em;margin:0}
+.msg.err{color:#ff9b8a}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="ph"><h2 class="script" id="sheetTitle">Your order</h2><button class="x" data-close aria-label="Close">×</button></div>
+    <div class="pb">
+      <div class="seg" role="group" aria-label="Order type"><button type="button" data-kind="popup">Pop-up pickup</button><button type="button" data-kind="catering">Catering</button></div>
+      <div id="popupFields">
+        <label>Pop-up<select id="fPopup"></select></label>
+        <p class="note" id="popInfo"></p>
+        <div><div class="note" style="margin-bottom:6px">Pickup time</div><div class="slots" id="slots"></div></div>
+      </div>
+      <div id="caterFields" hidden>
+        <div class="two">
+          <label>Event date<input id="fDate" type="date"></label>
+          <label>Time<input id="fTime" type="time"></label>
+        </div>
+        <div class="two">
+          <label>Pickup or delivery<select id="fHow"><option>Pickup</option><option>Delivery</option></select></label>
+          <label>Guests<input id="fGuests" type="number" min="1" inputmode="numeric"></label>
+        </div>
+        <label id="addrWrap" hidden>Delivery address<input id="fAddr" autocomplete="street-address"></label>
+      </div>
+
+      <div id="lines" style="margin-top:10px"></div>
+      <div class="tot"><span>Total</span><span id="total">$0.00</span></div>
+
+      <fieldset>
+        <legend>Your info</legend>
+        <label>Name<input id="fName" autocomplete="name"></label>
+        <div class="two">
+          <label>Mobile phone<input id="fPhone" type="tel" autocomplete="tel" inputmode="tel"></label>
+          <label>Email (receipt)<input id="fEmail" type="email" autocomplete="email"></label>
+        </div>
+        <label>Notes (allergies, requests)<textarea id="fNotes" rows="2"></textarea></label>
+        <label class="chk"><input type="checkbox" id="fSms" checked><span>Text me when my order is ready. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>
+        <label class="chk" id="pushWrap" hidden><input type="checkbox" id="fPush" checked><span>Also send an alert to this phone</span></label>
+      </fieldset>
+    </div>
+    <div class="send">
+      <button class="b1" id="payBtn" type="button" hidden>Pay now</button>
+      <a class="b2" id="sms" href="#" hidden>Text my order request</a>
+      <button class="b3" id="copy" type="button">Copy order</button>
+      <p class="msg" id="msg" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
+
+<style>
+#demoStatus .panel{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(440px,94%);max-height:92vh;border:1px solid var(--gold2);border-radius:18px;padding:18px;overflow:auto;display:block}
+#dsCard{background:var(--card);border-radius:14px;padding:14px;margin:12px 0}
+#dsCard.rdy{background:linear-gradient(160deg,#c99a32,#e0b24f);color:#111}
+#dsStatus{font-family:Cinzel,serif;font-size:24px}
+#dsTrack{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+#dsTrack div{height:8px;border-radius:99px;background:#2b2a26}#dsTrack div.on{background:var(--gold)}
+#dsCard.rdy #dsTrack div.on{background:#111}
+.dl{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.dl small{color:var(--mute)}
+#dsNote{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(380px,92%);background:rgba(245,240,230,.97);color:#111;border-radius:16px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.5);font-size:15px;z-index:60}
+</style>
+<div class="sheet" id="demoStatus" role="dialog" aria-modal="true" aria-labelledby="dsName">
+  <div class="scrim"></div>
+  <div class="panel">
+    <h2 class="script" id="dsName" style="font-size:34px">Thanks</h2>
+    <p class="note" style="margin:4px 0 0" id="dsWhere"></p>
+    <div id="dsCard" aria-live="polite"><div id="dsStatus">Order received</div><div id="dsTrack"><div></div><div></div><div></div></div></div>
+    <div id="dsItems"></div>
+    <p class="note">In the live app the customer gets a receipt, a status page, and a text or phone alert when the chef taps Ready.</p>
+    <button class="b1" id="dsClose" type="button" style="width:100%;min-height:48px;border:0;border-radius:12px;font-weight:700">Back to the menu</button>
+  </div>
+</div>
+<div id="dsNote" role="status" hidden></div>
+
+<script>
+{
+/* Phone/email for the no-payment fallback (used before Stripe is connected). */
+const CONTACT = { phone: '', email: '' };
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Number(n).toFixed(2);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const localDate=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const niceDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+const niceTime=t=>{if(!t)return'';const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+
+let CATS=[],MENU=[],POPS=[],PHOTOS={},API=null,DEMO=false;
+let cart=store.get('mgh-cart',[]);
+let kind=store.get('mgh-kind','popup'),popId=store.get('mgh-pop',null),slot=null,active='all';
+const form=store.get('mgh-form',{});
+
+async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+function demoPops(){ // shown only when no server is connected (preview)
+  const d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));const sat=localDate(d);
+  const c=new Date(d);c.setDate(c.getDate()-1);c.setHours(20,0,0,0);
+  return [{id:'demo1',title:'Saturday Soul Food Pop-Up',place:'Sample venue',address:'',date:sat,cutoff:c.toISOString(),note:'Sample pop-up.',items:null,
+    slots:[{t:'11:00',left:12},{t:'11:30',left:3},{t:'12:00',left:0},{t:'12:30',left:9},{t:'13:00',left:15}],left:{oxtails:4,ribs:0},open:true}];
+}
+const curPop=()=>POPS.find(p=>p.id===popId&&p.open)||null;
+function itemState(m){
+  if(m.off)return{out:true,label:'Sold out'};
+  if(kind!=='popup')return{};
+  const p=curPop();if(!p)return{};
+  if(p.items&&!p.items.includes(m.id))return{hide:true};
+  const l=p.left?.[m.id];
+  if(l===0)return{out:true,label:'Sold out'};
+  if(l!=null&&l<=5)return{left:l,label:`Only ${l} left`};
+  return{};
+}
+
+/* ---------- choices & add-ons ---------- */
+const draft={};
+const dr=m=>draft[m.id]??={size:0,ch:Object.fromEntries((m.ch||[]).map(g=>[g.n,g.o[0]])),ex:{}};
+const unit=(m,size,ex={})=>m.o[size][1]+(m.ex||[]).reduce((a,[l,p])=>a+p*(ex[l]||0),0);
+const optStr=(m,ch={},ex={})=>[...(m.ch||[]).map(g=>ch[g.n]),...(m.ex||[]).filter(([l])=>ex[l]).map(([l])=>ex[l]>1?`${l} ×${ex[l]}`:l)].filter(Boolean).join(' · ');
+function choicesHTML(m){
+  const d=dr(m);
+  return (m.ch||[]).map(g=>`<div class="cg"><span>${esc(g.n)}</span><div class="heat" role="group" aria-label="${esc(g.n)} for ${esc(m.name)}">${g.o.map(v=>`<button type="button" data-ch="${esc(m.id)}" data-g="${esc(g.n)}" data-v="${esc(v)}" aria-pressed="${d.ch[g.n]===v}">${esc(v)}</button>`).join('')}</div></div>`).join('')+
+    (m.ex||[]).map(([l,p])=>`<div class="exr"><span>${esc(l)} <small>+${money(p)}</small></span><span class="qty"><button type="button" data-ex="${esc(m.id)}" data-l="${esc(l)}" data-d="-1" aria-label="Fewer ${esc(l)}">−</button><b>${d.ex[l]||0}</b><button type="button" data-ex="${esc(m.id)}" data-l="${esc(l)}" data-d="1" aria-label="More ${esc(l)}">+</button></span></div>`).join('');
+}
+function addToCart(m,btn){
+  const d=dr(m),line={id:m.id,size:d.size,qty:1,ch:{...d.ch},ex:Object.fromEntries(Object.entries(d.ex).filter(e=>e[1]>0))};
+  const k=x=>JSON.stringify([x.id,x.size,x.ch||{},x.ex||{}]);
+  const ex=cart.find(c=>k(c)===k(line));ex?ex.qty++:cart.push(line);
+  d.ex={};renderSheet();renderFeat();renderMenu();
+  const b=document.querySelector(`[data-${btn}="${CSS.escape(m.id)}"]`);if(b){b.textContent='Added ✓';b.classList.add('ok');setTimeout(()=>{b.textContent='Add';b.classList.remove('ok')},1100)}
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-ch]'),x=e.target.closest('[data-ex]');
+  if(c){dr(MENU.find(m=>m.id===c.dataset.ch)).ch[c.dataset.g]=c.dataset.v}
+  else if(x){const d=dr(MENU.find(m=>m.id===x.dataset.ex));d.ex[x.dataset.l]=Math.max(0,Math.min(10,(d.ex[x.dataset.l]||0)+ +x.dataset.d))}
+  else return;
+  renderFeat();renderMenu();
+});
+
+/* ---------- pop-ups ---------- */
+function renderPops(){
+  const open=POPS.filter(p=>p.open);
+  $('#popNote').textContent=DEMO?'Sample pop-up. Real ones are posted from the kitchen screen.':open.length?'Tap a pop-up to order ahead for pickup.':'';
+  $('#popList').innerHTML=open.length?open.map(p=>{
+    const left=p.slots.reduce((a,s)=>a+s.left,0);
+    return `<button class="pop" type="button" data-pop="${esc(p.id)}" aria-pressed="${p.id===popId&&kind==='popup'}">
+      <span class="badge ${left?'':'off'}">${left?'Taking orders':'All pickup times full'}</span>
+      <span class="when">${esc(niceDate(p.date))}</span>
+      <span class="where">${esc(p.place)}</span>
+      ${p.address?`<span class="meta">${esc(p.address)}</span>`:''}
+      <span class="meta">Pickup ${esc(niceTime(p.slots[0]?.t))}–${esc(niceTime(p.slots.at(-1)?.t))} · Order by ${esc(new Date(p.cutoff).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}))}</span>
+      ${p.note?`<span class="meta">${esc(p.note)}</span>`:''}
+    </button>`}).join(''):'<div class="nopop">No pop-ups posted right now. Install the app or check back soon — catering is always open.</div>';
+}
+function choosePop(id){kind='popup';popId=id;slot=null;store.set('mgh-kind',kind);store.set('mgh-pop',id);renderAll()}
+
+/* ---------- menu ---------- */
+function renderFor(){
+  const p=curPop();
+  $('#forLine').innerHTML=kind==='catering'?'Ordering for <b>catering</b> · <a href="#popups" style="color:var(--gold)">switch to a pop-up</a>'
+    :p?`Ordering for <b>${esc(niceDate(p.date))} · ${esc(p.place)}</b>`:'Pick a pop-up above, or start a catering order.';
+}
+function renderTabs(){$('#tabs').innerHTML=[{id:'all',name:'All'},...CATS].map(c=>`<button type="button" data-tab="${esc(c.id)}" aria-pressed="${c.id===active}">${esc(c.name)}</button>`).join('')}
+function renderMenu(){
+  const q=$('#q').value.trim().toLowerCase();
+  const html=CATS.filter(c=>active==='all'||c.id===active).map(c=>{
+    const items=MENU.filter(m=>m.cat===c.id&&!itemState(m).hide&&(!q||(m.name+' '+m.d).toLowerCase().includes(q)));
+    if(!items.length)return'';
+    return `<section class="cat"><h3>${esc(c.name)}</h3>${c.note?`<p>${esc(c.note)}</p>`:''}<div class="grid">${items.map(m=>{const st=itemState(m);return`
+      <article class="item">${PHOTOS[m.id]?`<img loading="lazy" src="media/menu/${esc(m.id)}.${esc(PHOTOS[m.id].ext)}?v=${esc(PHOTOS[m.id].v)}" alt="${esc(m.name)}">`:''}
+        <div class="in"><div class="tagrow">${m.t?`<span class="tag">${esc(m.t)}</span>`:''}${st.label?`<span class="tag ${st.out?'out':'low'}">${esc(st.label)}</span>`:''}</div>
+        <h4>${esc(m.name)}</h4><p class="d">${esc(m.d)}</p>
+        ${choicesHTML(m)}
+        <div class="row"><select aria-label="Size for ${esc(m.name)}" data-size="${esc(m.id)}" ${st.out?'disabled':''}>${m.o.map((o,i)=>`<option value="${i}" ${i===dr(m).size?'selected':''}>${esc(o[0])} · ${money(unit(m,i,dr(m).ex))}</option>`).join('')}</select>
+        <button class="add" type="button" data-add="${esc(m.id)}" ${st.out?'disabled':''}>${st.out?'Sold out':'Add'}</button></div></div>
+      </article>`}).join('')}</div></section>`;
+  }).join('');
+  $('#list').innerHTML=html||'<p class="empty">Nothing matches that. Try another word.</p>';
+}
+
+/* ---------- featured ---------- */
+const bowlArt='<svg viewBox="0 0 160 100" width="60%" aria-hidden="true"><path d="M20 48h120a60 46 0 0 1-120 0z" fill="#e0b24f"/><path d="M20 48h120" stroke="#a77a22" stroke-width="4"/><ellipse cx="80" cy="46" rx="58" ry="10" fill="#c2412d"/><circle cx="56" cy="42" r="7" fill="#7a2a0c"/><path d="M74 36q8-8 16 0q-8 4-16 0z" fill="#ff8a3d"/><circle cx="104" cy="43" r="8" fill="#fff3d6"/><circle cx="104" cy="43" r="4" fill="#f5a623"/><path d="M70 20c4 6-4 8 0 14M86 16c4 6-4 8 0 14M100 22c4 6-4 8 0 12" stroke="#f2c9a8" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg>';
+function renderFeat(){
+  const F=MENU.filter(m=>m.feat&&!itemState(m).hide);
+  $('#featured').hidden=!F.length;
+  const sx=$('#featList').scrollLeft;
+  $('#featList').innerHTML=F.map(m=>{const st=itemState(m),d=dr(m);return`
+    <article class="fcard">${PHOTOS[m.id]?`<img loading="lazy" src="media/menu/${esc(m.id)}.${esc(PHOTOS[m.id].ext)}?v=${esc(PHOTOS[m.id].v)}" alt="${esc(m.name)}">`:`<div class="art">${bowlArt}</div>`}
+      <div class="in"><div class="tagrow">${m.t?`<span class="tag">${esc(m.t)}</span>`:''}${st.label?`<span class="tag ${st.out?'out':'low'}">${esc(st.label)}</span>`:''}</div>
+      <h3>${esc(m.name)}</h3><p>${esc(m.d)}</p>
+      ${m.o.length>1?`<div class="heat" role="group" aria-label="Size for ${esc(m.name)}">${m.o.map((o,i)=>`<button type="button" data-fsize="${esc(m.id)}:${i}" aria-pressed="${i===d.size}">${esc(o[0])}</button>`).join('')}</div>`:''}
+      ${choicesHTML(m)}
+      <div class="fbuy"><b>${money(unit(m,d.size,d.ex))}</b><button class="add" type="button" data-fadd="${esc(m.id)}" ${st.out?'disabled':''}>${st.out?'Sold out':'Add'}</button></div></div>
+    </article>`}).join('');
+  $('#featList').scrollLeft=sx;
+}
+$('#featList').addEventListener('click',e=>{
+  const z=e.target.closest('[data-fsize]');if(z){const [id,i]=z.dataset.fsize.split(':');dr(MENU.find(m=>m.id===id)).size=+i;renderFeat();return}
+  const b=e.target.closest('[data-fadd]');if(!b||b.disabled)return;
+  addToCart(MENU.find(x=>x.id===b.dataset.fadd),'fadd');
+});
+const fstep=d=>{const r=$('#featList'),c=r.querySelector('.fcard');if(c)r.scrollBy({left:d*(c.offsetWidth+14),behavior:'smooth'})};
+$('#fPrev').addEventListener('click',()=>fstep(-1));$('#fNext').addEventListener('click',()=>fstep(1));
+$('#featList').addEventListener('keydown',e=>{if(e.key==='ArrowRight')fstep(1);if(e.key==='ArrowLeft')fstep(-1)});
+
+/* ---------- order sheet ---------- */
+function lineItems(){return cart.map(c=>{const m=MENU.find(x=>x.id===c.id);if(!m||!m.o[c.size])return null;return{...c,m,label:[m.o.length>1||m.o[c.size][0]!=='Bowl'?m.o[c.size][0]:'',optStr(m,c.ch,c.ex)].filter(Boolean).join(' · '),price:unit(m,c.size,c.ex),st:itemState(m)}}).filter(Boolean)}
+function renderSheet(){
+  document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kind));
+  $('#popupFields').hidden=kind!=='popup';$('#caterFields').hidden=kind!=='catering';
+  const open=POPS.filter(p=>p.open);
+  $('#fPopup').innerHTML=open.length?open.map(p=>`<option value="${esc(p.id)}" ${p.id===popId?'selected':''}>${esc(niceDate(p.date))} · ${esc(p.place)}</option>`).join(''):'<option value="">No pop-ups open</option>';
+  if(kind==='popup'&&!curPop()&&open[0]){popId=open[0].id;store.set('mgh-pop',popId)}
+  const p=curPop();
+  $('#popInfo').textContent=p?`${p.address||''}${p.address?' · ':''}Order by ${new Date(p.cutoff).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`:'';
+  $('#slots').innerHTML=p?p.slots.map(s=>`<button type="button" data-slot="${esc(s.t)}" aria-pressed="${s.t===slot}" ${s.left?'':'disabled'} aria-label="${esc(niceTime(s.t))}${s.left?'':' full'}">${esc(niceTime(s.t))}</button>`).join(''):'<span class="note">No pop-up selected.</span>';
+  $('#fDate').min=localDate();
+  $('#addrWrap').hidden=$('#fHow').value!=='Delivery';
+  const L=lineItems();
+  $('#cartCount').textContent=L.reduce((a,b)=>a+b.qty,0);
+  $('#lines').innerHTML=L.length?L.map((l,i)=>`<div class="line ${l.st.out||l.st.hide?'bad':''}"><div><b>${esc(l.m.name)}</b><br><small>${esc(l.label)} · ${money(l.price)}${l.st.hide?' · not at this pop-up':l.st.out?' · sold out':''}</small></div>
+    <div class="qty"><button type="button" data-dec="${i}" aria-label="One less ${esc(l.m.name)}">−</button><span>${l.qty}</span><button type="button" data-inc="${i}" aria-label="One more ${esc(l.m.name)}">+</button></div></div>`).join(''):'<p class="empty">Your order is empty. Add something from the menu.</p>';
+  $('#total').textContent=money(L.reduce((a,l)=>a+l.price*l.qty,0));
+  store.set('mgh-cart',cart);
+  $('#payBtn').hidden=!(API?.pay||DEMO);
+  $('#pushWrap').hidden=!(API?.push&&'PushManager' in window);
+  $('#sms').hidden=!!API?.pay||DEMO||!CONTACT.phone;
+  if(!API?.pay&&CONTACT.phone)$('#sms').href=`sms:${CONTACT.phone}?&body=${encodeURIComponent(orderText())}`;
+  if(!API?.pay&&!$('#msg').classList.contains('err'))$('#msg').textContent=DEMO?'Preview: payment is simulated, no card needed.':'';
+}
+function orderText(){
+  const L=lineItems(),v=id=>$(id).value.trim(),p=curPop();
+  const where=kind==='popup'?(p?`Pop-up: ${niceDate(p.date)} at ${p.place}, pickup ${niceTime(slot)||'(time?)'}`:'Pop-up: (choose one)'):`Catering: ${v('#fDate')} ${v('#fTime')}, ${v('#fHow')}${v('#fHow')==='Delivery'?' to '+v('#fAddr'):''}, ${v('#fGuests')||'?'} guests`;
+  return `Order for My Gifted Hands Catering\n${where}\n\n${L.map(l=>`${l.qty} x ${l.m.name} (${l.label}) ${money(l.price*l.qty)}`).join('\n')||'(no items)'}\nTotal: ${$('#total').textContent}\n\n${v('#fName')} ${v('#fPhone')}${v('#fNotes')?'\nNotes: '+v('#fNotes'):''}`;
+}
+function say(t,err){const m=$('#msg');m.textContent=t;m.classList.toggle('err',!!err)}
+function openSheet(){renderSheet();$('#sheet').classList.add('open');document.body.style.overflow='hidden';$('.x').focus()}
+function closeSheet(){$('#sheet').classList.remove('open');document.body.style.overflow='';$('#cartBtn').focus()}
+
+async function pushSub(){
+  try{
+    if(!API?.push||!$('#fPush').checked||!('serviceWorker' in navigator))return null;
+    if(await Notification.requestPermission()!=='granted')return null;
+    const reg=await navigator.serviceWorker.ready;
+    const key=Uint8Array.from(atob(API.push.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    return (await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  }catch(e){return null}
+}
+async function pay(){
+  const L=lineItems(),v=id=>$(id).value.trim();
+  if(!L.length)return say('Add something to your order first.',1);
+  if(L.some(l=>l.st.out||l.st.hide))return say('Remove the sold out items first.',1);
+  if(kind==='popup'&&(!curPop()||!slot))return say('Pick a pop-up and a pickup time.',1);
+  if(kind==='catering'&&!v('#fDate'))return say('Pick your event date.',1);
+  if(!v('#fName')||v('#fPhone').replace(/\D/g,'').length<10)return say('Add your name and a 10-digit mobile number.',1);
+  if(DEMO)return demoPay(L,v);
+  const btn=$('#payBtn');btn.disabled=true;btn.textContent='Starting secure checkout…';say('');
+  try{
+    const sub=await pushSub();
+    const r=await fetch('api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
+      items:cart,push:sub?sub.toJSON():null,
+      customer:{name:v('#fName'),phone:v('#fPhone'),email:v('#fEmail'),smsOk:$('#fSms').checked},
+      details:{kind,popup:popId,slot,date:v('#fDate'),time:v('#fTime'),how:v('#fHow'),guests:v('#fGuests'),addr:v('#fAddr'),notes:v('#fNotes')}})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||'Checkout failed.');
+    const mine=store.get('mgh-orders',[]);mine.unshift({id:d.id,t:Date.now()});store.set('mgh-orders',mine.slice(0,30));
+    cart=[];store.set('mgh-cart',cart);
+    location.href=d.url;
+  }catch(e){say(e.message,1);loadPops()}
+  finally{btn.disabled=false;btn.textContent='Pay now'}
+}
+
+/* ---------- preview: simulated checkout + status ---------- */
+function demoPay(L,v){
+  const p=curPop(),first=v('#fName').split(' ')[0];
+  closeSheet();
+  const where=kind==='popup'?`${niceDate(p.date)} · ${p.place} · pickup ${niceTime(slot)}`:`Catering · ${v('#fHow')} · ${v('#fDate')}`;
+  $('#dsWhere').textContent=where;
+  $('#dsItems').innerHTML=L.map(l=>`<div class="dl"><span>${l.qty} × ${esc(l.m.name)}${l.label?` <small>(${esc(l.label)})</small>`:''}</span><span>${money(l.price*l.qty)}</span></div>`).join('')+`<div class="dl" style="font-weight:700"><span>Total paid</span><span>${$('#total').textContent}</span></div>`;
+  $('#dsName').textContent=`Thanks, ${first}`;
+  cart=[];store.set('mgh-cart',cart);renderSheet();
+  const steps=['Order received','Cooking now','Ready!'];let i=0;
+  const show=()=>{$('#dsStatus').textContent=steps[i];document.querySelectorAll('#dsTrack div').forEach((d,j)=>d.classList.toggle('on',j<=i));
+    $('#dsCard').classList.toggle('rdy',i===2);
+    if(i===2){$('#dsNote').innerHTML=`<b>My Gifted Hands Catering</b><br>${esc(first)}, your order is ready for pickup.`;$('#dsNote').hidden=false}};
+  $('#dsNote').hidden=true;show();$('#demoStatus').classList.add('open');$('#dsClose').focus();
+  clearInterval(demoPay.t);demoPay.t=setInterval(()=>{if(i<2){i++;show()}else clearInterval(demoPay.t)},3500);
+}
+$('#dsClose').addEventListener('click',()=>{clearInterval(demoPay.t);$('#demoStatus').classList.remove('open');document.body.style.overflow=''});
+
+function renderAll(){renderFeat();renderPops();renderFor();renderTabs();renderMenu();renderSheet()}
+
+/* ---------- events ---------- */
+$('#popList').addEventListener('click',e=>{const b=e.target.closest('[data-pop]');if(b){choosePop(b.dataset.pop);$('#menu').scrollIntoView({behavior:'smooth'})}});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;active=b.dataset.tab;renderTabs();renderMenu()});
+$('#q').addEventListener('input',renderMenu);
+$('#list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-add]');if(!b||b.disabled)return;
+  addToCart(MENU.find(x=>x.id===b.dataset.add),'add');
+});
+$('#list').addEventListener('change',e=>{const id=e.target.dataset.size;if(id)dr(MENU.find(m=>m.id===id)).size=+e.target.value});
+$('#lines').addEventListener('click',e=>{
+  const i=e.target.closest('[data-inc]')?.dataset.inc,d=e.target.closest('[data-dec]')?.dataset.dec;
+  if(i!=null)cart[i].qty++;if(d!=null){cart[d].qty--;if(cart[d].qty<1)cart.splice(d,1)}renderSheet();
+});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(!b)return;kind=b.dataset.kind;store.set('mgh-kind',kind);renderAll()});
+$('#fPopup').addEventListener('change',e=>{popId=e.target.value;slot=null;store.set('mgh-pop',popId);renderAll()});
+$('#slots').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(!b||b.disabled)return;slot=b.dataset.slot;renderSheet()});
+$('#caterBtn').addEventListener('click',()=>{kind='catering';store.set('mgh-kind',kind);renderAll();openSheet()});
+$('#cartBtn').addEventListener('click',openSheet);
+$('#sheet').addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheet()});
+$('#sheet').addEventListener('input',e=>{
+  if(e.target.matches('input,textarea,select')&&e.target.id){if(['fName','fPhone','fEmail'].includes(e.target.id)){form[e.target.id]=e.target.value;store.set('mgh-form',form)}}
+  if(e.target.id==='fHow')$('#addrWrap').hidden=e.target.value!=='Delivery';
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('open'))closeSheet()});
+$('#payBtn').addEventListener('click',pay);
+$('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(orderText());say('Order copied.')}catch(e){say('Copy was blocked here.',1)}});
+for(const [k,v] of Object.entries(form)){const el=document.getElementById(k);if(el)el.value=v}
+
+let deferred;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installBtn').hidden=false});
+$('#installBtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#installBtn').hidden=true});
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+/* ---------- load ---------- */
+async function loadPops(){
+  if(DEMO){POPS=demoPops();renderAll();return}
+  try{POPS=await getJSON('api/popups')}catch(e){POPS=[]}
+  renderAll();
+}
+(async()=>{
+  try{API=await getJSON('api/config')}catch(e){API=null;DEMO=true}
+  let menu;
+  try{menu=await getJSON(API?'api/menu':'menu.json')}catch(e){try{menu=await getJSON('menu.json')}catch(e2){menu={cats:[],items:[]}}}
+  CATS=menu.cats;MENU=menu.items;
+  $('#menuNote').textContent=DEMO?'Sample prices. The menu and prices are set from the kitchen screen.':'';$('#demoBar').hidden=!DEMO;
+  if(API){try{PHOTOS=await getJSON('api/photos')}catch(e){}}
+  if(kind!=='catering')kind='popup';
+  await loadPops();
+  setInterval(()=>{if(!document.hidden&&!DEMO)loadPops()},60000);
+})();
+}
+</script>
+</body>
+</html>

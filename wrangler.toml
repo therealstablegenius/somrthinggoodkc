@@ -1,0 +1,34 @@
+name = "gifted-hands"
+# Live at the client domain (add the domain to your Cloudflare account first)
+routes = [
+  { pattern = "somethinggoodkc.vip", custom_domain = true },
+  { pattern = "www.somethinggoodkc.vip", custom_domain = true }
+]
+main = "worker/index.js"
+compatibility_date = "2026-11-01"
+
+# The PWA (public/) is served by the same Worker, so the API is same-origin.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/media/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gifted-hands"
+database_id = "PASTE_D1_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "gifted-hands-files"
+
+[vars]
+BUSINESS_NAME = "My Gifted Hands Catering"
+VAPID_PUBLIC = ""          # from: node scripts/gen-vapid.mjs
+VAPID_SUBJECT = "mailto:orders@somethinggoodkc.vip"
+TWILIO_FROM = ""           # your Twilio number, +1XXXXXXXXXX
+OWNER_PHONE = ""           # chef's cell for new-order texts, +1XXXXXXXXXX
+
+# Secrets (wrangler secret put NAME):
+#   STRIPE_SECRET, STRIPE_WEBHOOK_SECRET, ADMIN_TOKEN,
+#   TWILIO_SID, TWILIO_TOKEN, VAPID_PRIVATE_JWK

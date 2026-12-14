@@ -1,0 +1,14 @@
+{
+ "name": "Something Good TV",
+ "tagline": "Good food, good people, good vibes. All day, every day.",
+ "shuffle": false,
+ "epoch": "2026-12-14T00:00:00Z",
+ "items": [],
+ "sample": [
+  {"title": "Sample show: Spicy Bowls, start to finish", "dur": 900},
+  {"title": "Sample show: Pop-up day behind the scenes", "dur": 720},
+  {"title": "Sample show: Blending a perfume oil", "dur": 600},
+  {"title": "Sample show: Sunday dinner plates", "dur": 1080},
+  {"title": "Sample show: Customer shout-outs", "dur": 420}
+ ]
+}

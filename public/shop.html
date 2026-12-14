@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oils · My Gifted Hands</title>
+<meta name="claude:search" content="An online shop for hand-blended perfume oils and custom hair oils. Shoppers browse ten signature fragrance blends, build a custom hair oil from exotic carrier oils and a scent at a scalp-safe strength, book a bespoke fragrance consultation, and pay for pickup or ground shipping. Black and gold styling with royal blue accents.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Playball&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0d;--card:#16161a;--card2:#1d1d22;--line:#2b2a26;--ink:#f4efe4;--mute:#b5ad9c;--gold:#e0b24f;--gold2:#a77a22;--blue:#2346e0;--navy:#14205f;--red:#ff9b8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lato,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{margin:0;line-height:1.1}
+.script{font-family:Playball,cursive;color:var(--gold);font-weight:400}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.note{color:var(--mute);font-size:13px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:rgba(11,11,13,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:8px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;text-decoration:none;color:var(--ink)}
+.brand img{width:36px;height:36px;border-radius:50%}
+.brand b{font-family:Playball,cursive;font-weight:400;font-size:22px;color:var(--gold);white-space:nowrap}
+.nav{display:flex;gap:4px}
+.nav a{color:var(--mute);text-decoration:none;padding:8px 10px;border-radius:99px;font-size:15px}
+.nav a[aria-current]{color:var(--gold)}
+.pill{border:0;background:var(--gold);color:#111;font-weight:700;border-radius:99px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.pill span{background:#111;color:var(--gold);border-radius:99px;padding:0 8px;font-size:14px}
+@media(max-width:560px){.brand b{display:none}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><img src="icons/icon-192.png" alt=""><b>My Gifted Hands</b></a>
+  <nav class="nav" aria-label="Sections"><a href="index.html">Food</a><a href="shop.html" aria-current="page">Oils</a><a href="tv.html">TV</a></nav>
+  <button class="pill" id="cartBtn" aria-label="Open your bag">Bag <span id="cartCount">0</span></button>
+</div></header>
+<div id="demoBar" hidden style="background:var(--navy);border-bottom:1px solid #2b3a8f;font-size:14px"><div class="wrap" style="padding-block:10px"><b style="color:var(--gold)">Shop preview.</b> Sample prices. Checkout is simulated and nothing is charged.</div></div>
+
+<style>
+.hero{background:radial-gradient(circle at 75% 30%,#3a2a0a 0,#0b0b0d 62%);border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:center;padding-block:30px}
+.hero h1{font-size:clamp(40px,7vw,60px)}
+.hero p{color:var(--mute);max-width:52ch}
+.vials{display:flex;gap:14px;justify-content:center;align-items:flex-end;min-height:220px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.cta a{min-height:48px;padding:0 20px;border-radius:99px;display:inline-flex;align-items:center;font-weight:700;text-decoration:none}
+.a1{background:var(--gold);color:#111}.a2{border:1px solid var(--blue);background:var(--navy);color:#dfe5ff}
+.facts{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:16px 0 0;list-style:none}
+.facts li{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px;color:var(--mute)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.vials{min-height:150px;order:-1}}
+</style>
+<section class="hero"><div class="wrap">
+  <div>
+    <h1 class="script">Hand-blended oils</h1>
+    <p>Perfume oils and custom hair oils from My Gifted Hands, mixed by hand in small batches from organic carriers and pure essential oils. Every batch rests before it reaches you, and every bottle carries its batch number.</p>
+    <div class="cta"><a class="a1" href="#fragrances">Signature fragrances</a><a class="a2" href="#hair">Build a hair oil</a></div>
+    <ul class="facts"><li>10 signature blends</li><li>Perfume oils rest 14 days</li><li>Ground shipping in the US</li><li>Pickup at our pop-ups</li></ul>
+  </div>
+  <div class="vials" aria-hidden="true">
+    <svg viewBox="0 0 60 150" width="64"><rect x="22" y="2" width="16" height="22" rx="3" fill="#a77a22"/><rect x="8" y="24" width="44" height="122" rx="10" fill="#e0b24f" opacity=".9"/><rect x="14" y="70" width="32" height="44" rx="4" fill="#0b0b0d"/><text x="30" y="96" font-size="10" text-anchor="middle" fill="#e0b24f" font-family="Georgia">GH</text></svg>
+    <svg viewBox="0 0 60 190" width="80"><rect x="20" y="2" width="20" height="30" rx="3" fill="#0b0b0d" stroke="#e0b24f"/><rect x="6" y="32" width="48" height="154" rx="12" fill="#2346e0"/><rect x="12" y="86" width="36" height="54" rx="4" fill="#0b0b0d"/><text x="30" y="118" font-size="11" text-anchor="middle" fill="#e0b24f" font-family="Georgia">GH</text></svg>
+    <svg viewBox="0 0 60 130" width="56"><rect x="22" y="2" width="16" height="20" rx="3" fill="#a77a22"/><rect x="10" y="22" width="40" height="104" rx="10" fill="#7a4a12"/><rect x="15" y="60" width="30" height="38" rx="4" fill="#0b0b0d"/><text x="30" y="83" font-size="9" text-anchor="middle" fill="#e0b24f" font-family="Georgia">GH</text></svg>
+  </div>
+</div></section>
+
+<style>
+.sec{padding:34px 0}
+.sec h2{font-size:clamp(32px,5vw,44px)}
+.sec>.wrap>p{color:var(--mute);max-width:65ch}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px;margin-top:16px}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.fc h3{font-family:Cinzel,serif;font-size:20px;color:var(--gold)}
+.fc p{margin:0;color:var(--mute);font-size:15px}
+.pyr{display:grid;gap:4px;font-size:13px}
+.pyr div{display:flex;gap:8px}.pyr b{width:44px;flex:none;color:var(--mute);font-weight:400}
+.tag{align-self:flex-start;font-size:13px;color:#dfe5ff;background:var(--navy);border-radius:99px;padding:2px 10px}
+details summary{cursor:pointer;color:var(--gold);font-size:14px;min-height:32px;display:flex;align-items:center}
+details .in{font-size:13px;color:var(--mute);display:grid;gap:6px}
+.buy{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto}
+.buy b{font-size:22px;color:var(--gold)}
+.add{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--gold);color:#111;font-weight:700}
+.add.ok{background:var(--blue);color:#fff}
+.add:disabled{background:#333;color:#888;cursor:not-allowed}
+</style>
+<section class="sec" id="fragrances"><div class="wrap">
+  <h2 class="script">Signature fragrances</h2>
+  <p>Perfume oils, no alcohol. Each blend is 15% pure essential oils and absolutes in organic jojoba and fractionated coconut, rested 14 days so the notes settle together. <span id="sizeNote"></span></p>
+  <p class="note" id="prevNote"></p>
+  <div class="fgrid" id="sigs"></div>
+</div></section>
+
+<style>
+.hair{background:linear-gradient(180deg,#0f1640,var(--bg));border-block:1px solid #2b3a8f}
+.builder{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
+.step{background:rgba(0,0,0,.25);border:1px solid #2b3a8f;border-radius:16px;padding:16px;margin-bottom:14px}
+.step h3{font-family:Cinzel,serif;font-size:17px;color:var(--gold);margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:6px 14px;border-radius:12px;border:1px solid #2b3a8f;background:#0f1640;color:var(--ink);text-align:left;line-height:1.2}
+.chips button small{display:block;color:#aab3e6;font-size:12px}
+.chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#111}
+.chips button[aria-pressed=true] small{color:#3a2a0a}
+.chips button:disabled{opacity:.4;cursor:not-allowed}
+.sum{position:sticky;top:76px;background:var(--card);border:1px solid var(--gold2);border-radius:16px;padding:16px;display:grid;gap:10px}
+.sum h3{font-family:Cinzel,serif;color:var(--gold);font-size:18px}
+.frow{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-bottom:1px solid var(--line);padding:4px 0}
+.frow span:last-child{color:var(--mute)}
+.warn{font-size:13px;background:#2a1d08;border:1px solid #5a3b07;color:#ffd98a;border-radius:10px;padding:8px 10px}
+.err{font-size:13px;background:#2a0d08;border:1px solid #5a1c08;color:var(--red);border-radius:10px;padding:8px 10px}
+@media(max-width:860px){.builder{grid-template-columns:minmax(0,1fr)}.sum{position:static}}
+</style>
+<section class="sec hair" id="hair"><div class="wrap">
+  <h2 class="script">Build your hair oil</h2>
+  <p>Pick up to three organic carrier oils, then a scent. Scent strength stays scalp-safe: the app won't let a blend go past the limit for any oil. Rested 2 days before pickup or shipping.</p>
+  <div class="builder">
+    <div>
+      <div class="step"><h3>1 · Carrier oils (up to 3)</h3><div class="chips" id="carriers"></div></div>
+      <div class="step"><h3>2 · Scent</h3>
+        <div class="chips" id="scentKind" role="group" aria-label="Scent type"></div>
+        <div id="scentSig" style="margin-top:10px" hidden><select id="sigSel" aria-label="Signature scent" style="width:100%;min-height:44px;border-radius:10px;border:1px solid #2b3a8f;background:#0f1640;padding:0 10px"></select></div>
+        <div id="scentEo" style="margin-top:10px" hidden><p class="note" style="margin:0 0 6px">Pick up to 3 essential oils.</p><div class="chips" id="eos"></div></div>
+      </div>
+      <div class="step" id="strengthStep"><h3>3 · Strength</h3><div class="chips" id="strengths" role="group" aria-label="Strength"></div><p class="note" id="strNote" style="margin:8px 0 0"></p></div>
+    </div>
+    <aside class="sum" aria-live="polite" id="hairSum"></aside>
+  </div>
+</div></section>
+
+<style>
+.consult .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.consult form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:8px 12px;width:100%}
+@media(max-width:760px){.consult .wrap{grid-template-columns:minmax(0,1fr)}}
+footer{padding:28px 0 60px;color:var(--mute);font-size:13px;text-align:center}
+</style>
+<section class="sec consult" id="bespoke"><div class="wrap">
+  <div><h2 class="script">Bespoke fragrance</h2><p id="consultDesc" style="color:var(--mute)"></p>
+    <p class="note">For external use only. Patch test before first use. Not for use on children. If you're pregnant or have sensitive skin, ask us before you order.</p></div>
+  <form id="consultForm">
+    <label>Notes you love<input id="cLove" placeholder="Rose, vanilla, something smoky"></label>
+    <label>Notes you avoid<input id="cAvoid" placeholder="Anything too sweet"></label>
+    <label>What it's for<input id="cFor" placeholder="Everyday, wedding, a gift"></label>
+    <div class="buy"><b id="consultPrice"></b><button class="add" type="submit" id="consultAdd">Add to bag</button></div>
+  </form>
+</div></section>
+<footer><p class="script" style="font-size:22px;margin:0">Taste the love in every bite… and every drop</p><p>Hand-blended by My Gifted Hands · Batch-numbered · Ships ground within the US</p></footer>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:50;display:none}.sheet.open{display:block}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.panel{position:absolute;right:0;top:0;bottom:0;width:min(480px,100%);background:#111114;border-left:1px solid var(--gold2);display:flex;flex-direction:column}
+.ph{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ph h2{flex:1;font-size:30px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;font-size:22px}
+.pb{overflow:auto;padding:16px;flex:1;display:grid;gap:12px;align-content:start}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.line small{color:var(--mute)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:42px;border:0;border-radius:9px;background:none;color:var(--mute);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--gold);color:#111}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tot{display:flex;justify-content:space-between;font-size:20px;font-weight:700}.tot span:last-child{color:var(--gold)}
+.chk{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px}.chk input{width:22px;height:22px;min-height:0;accent-color:var(--gold);flex:none}
+.send{display:grid;gap:8px;padding:16px;border-top:1px solid var(--line)}
+.send button{min-height:50px;border-radius:12px;border:0;font-weight:700;background:var(--gold);color:#111}
+.send button:disabled{opacity:.6}
+.msg{font-size:14px;color:var(--mute);text-align:center;min-height:1.4em;margin:0}.msg.e{color:var(--red)}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="ph"><h2 class="script" id="sheetTitle">Your bag</h2><button class="x" data-close aria-label="Close">×</button></div>
+    <div class="pb">
+      <div id="lines"></div>
+      <div class="seg" role="group" aria-label="How you get it"><button type="button" data-ful="pickup">Pickup at a pop-up</button><button type="button" data-ful="ship">Ship to me</button></div>
+      <label id="popWrap">Pop-up<select id="fPop"></select></label>
+      <p class="note" id="shipNote" hidden></p>
+      <div class="tot"><span>Total</span><span id="total">$0.00</span></div>
+      <p class="note" id="readyNote" style="margin:0"></p>
+      <label>Name<input id="fName" autocomplete="name"></label>
+      <div class="two"><label>Mobile phone<input id="fPhone" type="tel" autocomplete="tel"></label><label>Email (receipt)<input id="fEmail" type="email" autocomplete="email"></label></div>
+      <label class="chk"><input type="checkbox" id="fSms" checked><span>Text me when my order is ready or ships. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>
+      <label class="chk"><input type="checkbox" id="fAgree"><span>I'll patch test before first use. These oils are for external use only.</span></label>
+    </div>
+    <div class="send"><button id="payBtn" type="button">Pay now</button><p class="msg" id="msg" aria-live="polite"></p></div>
+  </div>
+</div>
+<div class="sheet" id="done" role="dialog" aria-modal="true" aria-labelledby="doneT"><div class="scrim"></div>
+  <div class="panel" style="left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(420px,94%);border:1px solid var(--gold2);border-radius:18px;padding:20px;display:grid;gap:10px">
+    <h2 class="script" id="doneT" style="font-size:34px">Thank you</h2><p id="doneTxt" style="margin:0"></p>
+    <p class="note">In the live shop this goes to Stripe for payment. The order then shows on the kitchen screen, and a batch with its own label is made for it.</p>
+    <button class="add" id="doneClose" type="button">Keep shopping</button></div></div>
+
+<script src="blend.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Number(n).toFixed(2);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const niceDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+const B=window.Blend;
+let SHOP=null,L={},API=null,DEMO=false,POPS=[];
+let bag=store.get('mgh-bag',[]),ful=store.get('mgh-ful','pickup');
+const cfg={carriers:['jojoba'],kind:'none',sig:'',eos:[],strength:1};
+
+/* ---------- signatures ---------- */
+function pyramid(s){const g={top:[],heart:[],base:[]};for(const [id] of s.f){const i=L[id];if(i)g[i.note].push(i.name)}
+  return `<div class="pyr">${[['Top','top'],['Heart','heart'],['Base','base']].filter(([,k])=>g[k].length).map(([n,k])=>`<div><b>${n}</b><span>${esc(g[k].join(', '))}</span></div>`).join('')}</div>`}
+function renderSigs(){
+  $('#sizeNote').textContent=`Each is a ${SHOP.perfumeSize}.`;
+  $('#sigs').innerHTML=SHOP.signatures.map(s=>{const c=B.check(B.perfume(s,SHOP),'perfume',SHOP);return`
+    <article class="fc">${s.t?`<span class="tag">${esc(s.t)}</span>`:''}<h3>${esc(s.name)}</h3><p>${esc(s.notes)}</p>${pyramid(s)}
+      <details><summary>Ingredients &amp; care</summary><div class="in"><span>${esc(c.inci.join(', '))}</span>
+        ${c.flags.includes('pregnancy')?'<span>Contains clary sage: ask us first if you are pregnant.</span>':''}
+        <span>Rested ${SHOP.cureDays.perfume} days. Apply to pulse points. Avoid eyes and broken skin.</span></div></details>
+      <div class="buy"><b>${money(s.price)}</b><button class="add" type="button" data-sig="${esc(s.id)}" ${c.ok?'':'disabled'}>${c.ok?'Add':'Unavailable'}</button></div>
+    </article>`}).join('');
+}
+
+/* ---------- hair builder ---------- */
+const H=()=>SHOP.hair;
+function hairCfg(){return{carriers:cfg.carriers,strength:cfg.strength,scent:cfg.kind==='sig'&&cfg.sig?{kind:'sig',id:cfg.sig}:cfg.kind==='eo'&&cfg.eos.length?{kind:'eo',ids:cfg.eos}:null}}
+function hairPrice(c){return H().base+c.carriers.reduce((a,id)=>a+(L[id]?.add||0),0)}
+function strengthOk(i){if(cfg.kind==='none')return true;return B.check(B.hair({...hairCfg(),strength:i},SHOP),'hair',SHOP).ok}
+function renderHair(){
+  const carriers=SHOP.library.filter(i=>i.type==='carrier'&&i.hair);
+  $('#carriers').innerHTML=carriers.map(i=>`<button type="button" data-car="${esc(i.id)}" aria-pressed="${cfg.carriers.includes(i.id)}" ${!cfg.carriers.includes(i.id)&&cfg.carriers.length>=H().maxCarriers?'disabled':''}>${esc(i.name)}<small>${esc(i.origin||'')}${i.add?` · +${money(i.add)}`:''}</small></button>`).join('');
+  $('#scentKind').innerHTML=[['none','Unscented'],['sig','Signature scent'],['eo','Pick oils']].map(([k,n])=>`<button type="button" data-kind="${k}" aria-pressed="${cfg.kind===k}">${n}</button>`).join('');
+  $('#scentSig').hidden=cfg.kind!=='sig';$('#scentEo').hidden=cfg.kind!=='eo';
+  $('#sigSel').innerHTML='<option value="">Choose a fragrance</option>'+SHOP.signatures.map(s=>`<option value="${esc(s.id)}" ${s.id===cfg.sig?'selected':''}>${esc(s.name)}</option>`).join('');
+  $('#eos').innerHTML=H().eoChoices.map(id=>{const i=L[id];if(!i)return'';const on=cfg.eos.includes(id);return`<button type="button" data-eo="${esc(id)}" aria-pressed="${on}" ${!on&&cfg.eos.length>=H().maxEos?'disabled':''}>${esc(i.name)}${(i.flags||[]).some(f=>/pregnan|children/.test(f))?'<small>See warnings</small>':''}</button>`}).join('');
+  $('#strengthStep').hidden=cfg.kind==='none';
+  if(cfg.kind!=='none'&&!strengthOk(cfg.strength)){const ok=[1,0,2].find(strengthOk);if(ok!=null)cfg.strength=ok}
+  $('#strengths').innerHTML=H().strengths.map(([n,p],i)=>`<button type="button" data-str="${i}" aria-pressed="${i===cfg.strength}" ${strengthOk(i)?'':'disabled'}>${n}<small>${p}% scent</small></button>`).join('');
+  const anyOk=H().strengths.some((_,i)=>strengthOk(i));
+  $('#strNote').textContent=cfg.kind==='none'?'':anyOk?'Greyed-out strengths would put an oil over its scalp-safe limit.':'This combination is too strong at every strength. Add another oil to spread it out.';
+  const hc=hairCfg(),f=B.hair(hc,SHOP),c=B.check(f,'hair',SHOP),ready=(cfg.kind==='none'||hc.scent)&&cfg.carriers.length&&c.ok;
+  $('#hairSum').innerHTML=`<h3>Your hair oil</h3><div>${f.map(x=>`<div class="frow"><span>${esc(L[x.id]?.name||x.id)}</span><span>${x.pct}%</span></div>`).join('')}</div>
+    ${c.flags.filter(x=>!/Use fresh|FCF|sensitizer/.test(x)).map(x=>`<div class="warn">${esc(x[0].toUpperCase()+x.slice(1))}</div>`).join('')}
+    ${c.issues.map(x=>`<div class="err">${esc(x)}</div>`).join('')}
+    <p class="note" style="margin:0">${esc(H().size)} · rested ${SHOP.cureDays.hair} days · ${esc(c.inci.length)} ingredients</p>
+    <div class="buy"><b>${money(hairPrice(hc))}</b><button class="add" type="button" id="hairAdd" ${ready?'':'disabled'}>Add to bag</button></div>`;
+}
+
+/* ---------- bag ---------- */
+function lineInfo(l){
+  if(l.t==='sig'){const s=SHOP.signatures.find(x=>x.id===l.id);return s&&{name:s.name,sub:SHOP.perfumeSize,price:s.price,cure:SHOP.cureDays.perfume}}
+  if(l.t==='hair'){const c=l.cfg,sc=c.scent?.kind==='sig'?SHOP.signatures.find(x=>x.id===c.scent.id)?.name:c.scent?.ids?.map(id=>L[id]?.name).join(' + ');
+    return{name:'Custom hair oil',sub:[c.carriers.map(id=>L[id]?.name).join(' + '),sc?`${sc} · ${H().strengths[c.strength][0]}`:'Unscented'].join(' · '),price:hairPrice(c),cure:SHOP.cureDays.hair}}
+  if(l.t==='consult')return{name:SHOP.consult.name,sub:[l.love&&'Loves: '+l.love,l.avoid&&'Avoids: '+l.avoid].filter(Boolean).join(' · '),price:SHOP.consult.price,cure:0};
+}
+function renderBag(){
+  const L2=bag.map(l=>({l,i:lineInfo(l)})).filter(x=>x.i);
+  $('#cartCount').textContent=bag.reduce((a,l)=>a+l.qty,0);
+  $('#lines').innerHTML=L2.length?L2.map(({l,i},n)=>`<div class="line"><div><b>${esc(i.name)}</b><br><small>${esc(i.sub)} · ${money(i.price)}</small></div>
+    <div class="qty"><button type="button" data-dec="${n}" aria-label="One less">−</button><span>${l.qty}</span><button type="button" data-inc="${n}" aria-label="One more">+</button></div></div>`).join(''):'<p class="note">Your bag is empty.</p>';
+  document.querySelectorAll('[data-ful]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ful===ful));
+  $('#popWrap').hidden=ful!=='pickup';$('#shipNote').hidden=ful!=='ship';
+  $('#shipNote').textContent=`${SHOP.shipping.label}: ${money(SHOP.shipping.price)}. Essential oils travel by ground only. You enter your address on the payment page.`;
+  $('#fPop').innerHTML=POPS.length?POPS.map(p=>`<option value="${esc(p.id)}">${esc(niceDate(p.date))} · ${esc(p.place)}</option>`).join(''):'<option value="">No pop-ups posted yet</option>';
+  const sub=L2.reduce((a,{l,i})=>a+i.price*l.qty,0),ship=ful==='ship'&&L2.length?SHOP.shipping.price:0;
+  $('#total').textContent=money(sub+ship);
+  const cure=Math.max(0,...L2.map(x=>x.i.cure));
+  $('#readyNote').textContent=L2.length?(cure?`Made to order. Ready about ${addDays(cure)}, after its rest.`:'Ready to book.'):'';
+  store.set('mgh-bag',bag);store.set('mgh-ful',ful);
+}
+function addLine(line,btn){
+  const k=JSON.stringify({...line,qty:0}),ex=line.t!=='consult'&&bag.find(b=>JSON.stringify({...b,qty:0})===k);
+  ex?ex.qty++:bag.push({...line,qty:1});renderBag();
+  if(btn){const t=btn.textContent;btn.textContent='Added ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent=t;btn.classList.remove('ok')},1100)}
+}
+function say(t,e){$('#msg').textContent=t;$('#msg').classList.toggle('e',!!e)}
+async function pay(){
+  const v=id=>$(id).value.trim();
+  if(!bag.length)return say('Your bag is empty.',1);
+  if(ful==='pickup'&&!v('#fPop'))return say('Pick a pop-up, or choose shipping.',1);
+  if(!v('#fName')||v('#fPhone').replace(/\D/g,'').length<10)return say('Add your name and a 10-digit mobile number.',1);
+  if(!$('#fAgree').checked)return say('Please confirm you will patch test first.',1);
+  if(DEMO){$('#sheet').classList.remove('open');$('#doneTxt').textContent=`${v('#fName').split(' ')[0]}, your order of ${bag.reduce((a,l)=>a+l.qty,0)} item(s) is in. ${$('#readyNote').textContent}`;$('#done').classList.add('open');bag=[];renderBag();return}
+  const b=$('#payBtn');b.disabled=true;b.textContent='Starting secure checkout…';say('');
+  try{
+    const r=await fetch('api/shop/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items:bag,fulfillment:{kind:ful,popup:v('#fPop')},customer:{name:v('#fName'),phone:v('#fPhone'),email:v('#fEmail'),smsOk:$('#fSms').checked}})});
+    const d=await r.json();if(!r.ok)throw new Error(d.error||'Checkout failed.');
+    const mine=store.get('mgh-orders',[]);mine.unshift({id:d.id,t:Date.now()});store.set('mgh-orders',mine.slice(0,30));
+    bag=[];store.set('mgh-bag',bag);location.href=d.url;
+  }catch(e){say(e.message,1)}finally{b.disabled=false;b.textContent='Pay now'}
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.sig)addLine({t:'sig',id:d.sig},t);
+  else if(d.car){const i=cfg.carriers.indexOf(d.car);if(i>=0){if(cfg.carriers.length>1)cfg.carriers.splice(i,1)}else if(cfg.carriers.length<H().maxCarriers)cfg.carriers.push(d.car);renderHair()}
+  else if(d.kind){cfg.kind=d.kind;renderHair()}
+  else if(d.eo){const i=cfg.eos.indexOf(d.eo);i>=0?cfg.eos.splice(i,1):cfg.eos.length<H().maxEos&&cfg.eos.push(d.eo);renderHair()}
+  else if(d.str){cfg.strength=+d.str;renderHair()}
+  else if(t.id==='hairAdd'){const hc=hairCfg();addLine({t:'hair',cfg:JSON.parse(JSON.stringify(hc))},t)}
+  else if(d.ful){ful=d.ful;renderBag()}
+  else if(d.inc!=null){bag[d.inc].qty++;renderBag()}
+  else if(d.dec!=null){bag[d.dec].qty--;if(bag[d.dec].qty<1)bag.splice(d.dec,1);renderBag()}
+});
+$('#sigSel').addEventListener('change',e=>{cfg.sig=e.target.value;renderHair()});
+$('#consultForm').addEventListener('submit',e=>{e.preventDefault();addLine({t:'consult',love:$('#cLove').value.trim().slice(0,200),avoid:$('#cAvoid').value.trim().slice(0,200),for:$('#cFor').value.trim().slice(0,200)},$('#consultAdd'));e.target.reset()});
+$('#cartBtn').addEventListener('click',()=>{renderBag();$('#sheet').classList.add('open');$('.x').focus()});
+$('#sheet').addEventListener('click',e=>{if(e.target.closest('[data-close]'))$('#sheet').classList.remove('open')});
+$('#doneClose').addEventListener('click',()=>$('#done').classList.remove('open'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#sheet').classList.remove('open');$('#done').classList.remove('open')}});
+$('#payBtn').addEventListener('click',pay);
+for(const k of ['fName','fPhone','fEmail']){const f=store.get('mgh-form',{});if(f[k])$('#'+k).value=f[k];$('#'+k).addEventListener('input',e=>{const f=store.get('mgh-form',{});f[k]=e.target.value;store.set('mgh-form',f)})}
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+/* ---------- load ---------- */
+(async()=>{
+  const get=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;return r.json()};
+  try{API=await get('api/config')}catch(e){DEMO=true}
+  try{SHOP=await get(DEMO?'shop.json':'api/shop')}catch(e){SHOP=await get('shop.json')}
+  L=B.index(SHOP);
+  if(!DEMO){try{POPS=(await get('api/popups')).filter(p=>p.open)}catch(e){}}
+  else{const d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));POPS=[{id:'demo1',place:'Sample venue',date:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}]}
+  $('#demoBar').hidden=!DEMO;$('#prevNote').textContent=DEMO?'Sample prices.':'';
+  $('#consultDesc').textContent=SHOP.consult.desc;$('#consultPrice').textContent=money(SHOP.consult.price);
+  bag=bag.filter(lineInfo);
+  renderSigs();renderHair();renderBag();
+})();
+}
+</script>
+</body>
+</html>

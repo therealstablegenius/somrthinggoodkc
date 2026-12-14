@@ -1,0 +1,749 @@
+{
+ "cats": [
+  {
+   "id": "bowls",
+   "name": "Spicy Bowls",
+   "note": "Choose Spicy or Garlic Parmesan. Every bowl comes with 1 egg and a bag of Doritos or Ruffles."
+  },
+  {
+   "id": "plates",
+   "name": "Plates & Entrées",
+   "note": "Plates come with two sides and cornbread."
+  },
+  {
+   "id": "combos",
+   "name": "Combos & Baskets",
+   "note": "Grab-and-go boxes, ready at your pickup time."
+  },
+  {
+   "id": "sides",
+   "name": "Sides"
+  },
+  {
+   "id": "trays",
+   "name": "Party Trays",
+   "note": "Half pan feeds about 10–12. Full pan feeds about 20–25."
+  },
+  {
+   "id": "desserts",
+   "name": "Desserts"
+  },
+  {
+   "id": "drinks",
+   "name": "Drinks"
+  }
+ ],
+ "items": [
+  {
+   "id": "bowl-sausage",
+   "cat": "bowls",
+   "name": "Sausage Bowl",
+   "d": "Sliced smoked sausage tossed in your flavor. Comes with 1 egg and a bag of chips.",
+   "o": [
+    [
+     "Bowl",
+     13
+    ]
+   ],
+   "feat": true,
+   "ch": [
+    {
+     "n": "Flavor",
+     "o": [
+      "Spicy",
+      "Garlic Parmesan"
+     ]
+    },
+    {
+     "n": "Chips",
+     "o": [
+      "Doritos",
+      "Ruffles"
+     ]
+    }
+   ],
+   "ex": [
+    [
+     "Extra egg",
+     1
+    ],
+    [
+     "Extra chips",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "bowl-chicken",
+   "cat": "bowls",
+   "name": "Chicken Bowl",
+   "d": "Seasoned chicken bites tossed in your flavor. Comes with 1 egg and a bag of chips.",
+   "o": [
+    [
+     "Bowl",
+     15
+    ]
+   ],
+   "feat": true,
+   "ch": [
+    {
+     "n": "Flavor",
+     "o": [
+      "Spicy",
+      "Garlic Parmesan"
+     ]
+    },
+    {
+     "n": "Chips",
+     "o": [
+      "Doritos",
+      "Ruffles"
+     ]
+    }
+   ],
+   "ex": [
+    [
+     "Extra egg",
+     1
+    ],
+    [
+     "Extra chips",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "bowl-shrimp",
+   "cat": "bowls",
+   "name": "Shrimp Bowl",
+   "d": "Plump shrimp tossed in your flavor. Comes with 1 egg and a bag of chips.",
+   "o": [
+    [
+     "Bowl",
+     17
+    ]
+   ],
+   "feat": true,
+   "ch": [
+    {
+     "n": "Flavor",
+     "o": [
+      "Spicy",
+      "Garlic Parmesan"
+     ]
+    },
+    {
+     "n": "Chips",
+     "o": [
+      "Doritos",
+      "Ruffles"
+     ]
+    }
+   ],
+   "ex": [
+    [
+     "Extra egg",
+     1
+    ],
+    [
+     "Extra chips",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "bowl-all3",
+   "cat": "bowls",
+   "name": "All 3 Meats Bowl",
+   "d": "Sausage, chicken and shrimp together. The big one. Comes with 1 egg and a bag of chips.",
+   "o": [
+    [
+     "Bowl",
+     20
+    ]
+   ],
+   "feat": true,
+   "ch": [
+    {
+     "n": "Flavor",
+     "o": [
+      "Spicy",
+      "Garlic Parmesan"
+     ]
+    },
+    {
+     "n": "Chips",
+     "o": [
+      "Doritos",
+      "Ruffles"
+     ]
+    }
+   ],
+   "ex": [
+    [
+     "Extra egg",
+     1
+    ],
+    [
+     "Extra chips",
+     1
+    ]
+   ],
+   "t": "Best value"
+  },
+  {
+   "id": "ribs",
+   "cat": "plates",
+   "name": "Smoked Beef Ribs",
+   "d": "Slow-smoked, glazed in sweet-and-tangy house barbecue sauce.",
+   "o": [
+    [
+     "Plate",
+     19
+    ],
+    [
+     "Half rack",
+     28
+    ],
+    [
+     "Full rack",
+     48
+    ]
+   ],
+   "t": "House favorite"
+  },
+  {
+   "id": "chicken",
+   "cat": "plates",
+   "name": "Southern Fried Chicken",
+   "d": "Seasoned overnight, fried golden and crisp.",
+   "o": [
+    [
+     "3-piece plate",
+     15
+    ],
+    [
+     "8-piece bucket",
+     26
+    ]
+   ]
+  },
+  {
+   "id": "smoth",
+   "cat": "plates",
+   "name": "Smothered Chicken",
+   "d": "Braised in onion gravy over white rice.",
+   "o": [
+    [
+     "Plate",
+     16
+    ]
+   ]
+  },
+  {
+   "id": "wings",
+   "cat": "plates",
+   "name": "Smothered Turkey Wings",
+   "d": "Fall-off-the-bone tender in brown gravy.",
+   "o": [
+    [
+     "Plate",
+     18
+    ]
+   ]
+  },
+  {
+   "id": "catfish",
+   "cat": "plates",
+   "name": "Fried Catfish",
+   "d": "Cornmeal-crusted fillets with tartar and lemon.",
+   "o": [
+    [
+     "Plate",
+     17
+    ]
+   ]
+  },
+  {
+   "id": "oxtails",
+   "cat": "plates",
+   "name": "Oxtails",
+   "d": "Rich, slow-braised oxtails in their own gravy.",
+   "o": [
+    [
+     "Plate",
+     26
+    ]
+   ],
+   "t": "Weekends"
+  },
+  {
+   "id": "burnt-ends",
+   "cat": "plates",
+   "name": "Burnt Ends",
+   "d": "Smoked beef brisket point, cubed and sauced.",
+   "o": [
+    [
+     "Plate",
+     22
+    ],
+    [
+     "Pound",
+     26
+    ]
+   ],
+   "t": "Pitmaster pick"
+  },
+  {
+   "cat": "combos",
+   "id": "signature-combo",
+   "name": "Signature Combo",
+   "d": "Lemon pepper wings, mac & cheese, collard greens and cornbread in one box.",
+   "o": [
+    [
+     "Combo",
+     18
+    ]
+   ],
+   "t": "Best seller"
+  },
+  {
+   "cat": "combos",
+   "id": "turkey-leg",
+   "name": "Smoked Turkey Leg",
+   "d": "Jumbo smoked turkey leg, glazed in house barbecue sauce.",
+   "o": [
+    [
+     "Each",
+     16
+    ]
+   ]
+  },
+  {
+   "cat": "combos",
+   "id": "wing-basket",
+   "name": "Wing Basket",
+   "d": "Lemon pepper, barbecue or hot. Ranch or blue cheese on the side.",
+   "o": [
+    [
+     "6 wings",
+     12
+    ],
+    [
+     "10 wings",
+     18
+    ]
+   ]
+  },
+  {
+   "cat": "combos",
+   "id": "catfish-basket",
+   "name": "Catfish Basket",
+   "d": "Cornmeal-crusted catfish with hush puppies and tartar.",
+   "o": [
+    [
+     "Basket",
+     16
+    ]
+   ]
+  },
+  {
+   "cat": "combos",
+   "id": "greens-cup",
+   "name": "Greens & Cornbread Cup",
+   "d": "Smoked turkey collards with a cornbread square on top.",
+   "o": [
+    [
+     "Cup",
+     7
+    ]
+   ]
+  },
+  {
+   "id": "burnt-end-sand",
+   "cat": "combos",
+   "name": "Burnt End Sandwich",
+   "d": "Burnt ends on Texas toast with slaw and pickles.",
+   "o": [
+    [
+     "Sandwich",
+     14
+    ]
+   ]
+  },
+  {
+   "id": "mac",
+   "cat": "sides",
+   "name": "Baked Mac & Cheese",
+   "d": "Three cheeses, baked till the top browns.",
+   "o": [
+    [
+     "Side",
+     5
+    ],
+    [
+     "Quart",
+     14
+    ]
+   ],
+   "t": "Must have"
+  },
+  {
+   "id": "greens",
+   "cat": "sides",
+   "name": "Collard Greens",
+   "d": "Slow-cooked with smoked turkey.",
+   "o": [
+    [
+     "Side",
+     5
+    ],
+    [
+     "Quart",
+     13
+    ]
+   ]
+  },
+  {
+   "id": "yams",
+   "cat": "sides",
+   "name": "Candied Yams",
+   "d": "Butter, brown sugar and warm spice.",
+   "o": [
+    [
+     "Side",
+     5
+    ],
+    [
+     "Quart",
+     13
+    ]
+   ]
+  },
+  {
+   "id": "beans",
+   "cat": "sides",
+   "name": "Green Beans",
+   "d": "Southern-style with onion and potato.",
+   "o": [
+    [
+     "Side",
+     4
+    ],
+    [
+     "Quart",
+     12
+    ]
+   ]
+  },
+  {
+   "id": "potsal",
+   "cat": "sides",
+   "name": "Potato Salad",
+   "d": "Creamy, with egg and a little mustard.",
+   "o": [
+    [
+     "Side",
+     4
+    ],
+    [
+     "Quart",
+     12
+    ]
+   ]
+  },
+  {
+   "id": "dress",
+   "cat": "sides",
+   "name": "Cornbread Dressing",
+   "d": "Sage, celery and onion, baked moist.",
+   "o": [
+    [
+     "Side",
+     5
+    ],
+    [
+     "Quart",
+     14
+    ]
+   ]
+  },
+  {
+   "id": "cornb",
+   "cat": "sides",
+   "name": "Cornbread",
+   "d": "Sweet, buttery squares.",
+   "o": [
+    [
+     "Half dozen",
+     7
+    ],
+    [
+     "Dozen",
+     12
+    ]
+   ]
+  },
+  {
+   "cat": "trays",
+   "id": "party-pack",
+   "name": "Party Pack",
+   "d": "Feeds about 10: 50 wings, half pan mac, half pan greens, 20 cornbread.",
+   "o": [
+    [
+     "Pack",
+     165
+    ]
+   ]
+  },
+  {
+   "cat": "trays",
+   "id": "party-pack-xl",
+   "name": "Party Pack XL",
+   "d": "Feeds about 25: 100 wings, 10 turkey legs, full pans of mac and greens, 40 cornbread.",
+   "o": [
+    [
+     "Pack",
+     395
+    ]
+   ]
+  },
+  {
+   "id": "t-chicken",
+   "cat": "trays",
+   "name": "Fried Chicken Tray",
+   "d": "Mixed pieces, fried to order.",
+   "o": [
+    [
+     "Half pan",
+     75
+    ],
+    [
+     "Full pan",
+     140
+    ]
+   ]
+  },
+  {
+   "id": "t-ribs",
+   "cat": "trays",
+   "name": "Beef Rib Tray",
+   "d": "Cut and sauced, sauce on the side on request.",
+   "o": [
+    [
+     "Half pan",
+     120
+    ],
+    [
+     "Full pan",
+     225
+    ]
+   ]
+  },
+  {
+   "id": "t-wings",
+   "cat": "trays",
+   "name": "Party Wings Tray",
+   "d": "Lemon pepper, barbecue or hot.",
+   "o": [
+    [
+     "50 wings",
+     70
+    ],
+    [
+     "100 wings",
+     130
+    ]
+   ]
+  },
+  {
+   "id": "t-mac",
+   "cat": "trays",
+   "name": "Mac & Cheese Tray",
+   "d": "The crowd pleaser, by the pan.",
+   "o": [
+    [
+     "Half pan",
+     55
+    ],
+    [
+     "Full pan",
+     100
+    ]
+   ]
+  },
+  {
+   "id": "t-greens",
+   "cat": "trays",
+   "name": "Collard Greens Tray",
+   "d": "Slow-cooked greens by the pan.",
+   "o": [
+    [
+     "Half pan",
+     50
+    ],
+    [
+     "Full pan",
+     90
+    ]
+   ]
+  },
+  {
+   "id": "t-yams",
+   "cat": "trays",
+   "name": "Candied Yams Tray",
+   "d": "Sweet and buttery, by the pan.",
+   "o": [
+    [
+     "Half pan",
+     50
+    ],
+    [
+     "Full pan",
+     90
+    ]
+   ]
+  },
+  {
+   "id": "t-family",
+   "cat": "trays",
+   "name": "Family Meal Pack",
+   "d": "Choice of meat, two quart sides and a dozen cornbread. Feeds 4–5.",
+   "o": [
+    [
+     "Pack",
+     65
+    ]
+   ],
+   "t": "Best value"
+  },
+  {
+   "id": "t-burnt",
+   "cat": "trays",
+   "name": "Burnt Ends Tray",
+   "d": "Sauced burnt ends by the pan, extra sauce on the side.",
+   "o": [
+    [
+     "Half pan",
+     140
+    ],
+    [
+     "Full pan",
+     260
+    ]
+   ]
+  },
+  {
+   "id": "cobbler",
+   "cat": "desserts",
+   "name": "Peach Cobbler",
+   "d": "Buttery crust, cinnamon peaches.",
+   "o": [
+    [
+     "Cup",
+     6
+    ],
+    [
+     "Half pan",
+     60
+    ]
+   ]
+  },
+  {
+   "id": "pudding",
+   "cat": "desserts",
+   "name": "Banana Pudding",
+   "d": "Layers of wafers, bananas and custard.",
+   "o": [
+    [
+     "Cup",
+     6
+    ],
+    [
+     "Half pan",
+     55
+    ]
+   ]
+  },
+  {
+   "id": "pound",
+   "cat": "desserts",
+   "name": "Pound Cake",
+   "d": "Classic butter pound cake.",
+   "o": [
+    [
+     "Slice",
+     4
+    ],
+    [
+     "Whole cake",
+     35
+    ]
+   ]
+  },
+  {
+   "id": "tea",
+   "cat": "drinks",
+   "name": "Sweet Tea",
+   "d": "Brewed fresh, Southern sweet.",
+   "o": [
+    [
+     "Cup",
+     3
+    ],
+    [
+     "Gallon",
+     10
+    ]
+   ]
+  },
+  {
+   "id": "lemon",
+   "cat": "drinks",
+   "name": "Fresh Lemonade",
+   "d": "Squeezed lemons, cane sugar.",
+   "o": [
+    [
+     "Cup",
+     3
+    ],
+    [
+     "Gallon",
+     12
+    ]
+   ]
+  },
+  {
+   "id": "water",
+   "cat": "drinks",
+   "name": "Bottled Water",
+   "d": "Ice cold.",
+   "o": [
+    [
+     "Bottle",
+     2
+    ],
+    [
+     "Case of 24",
+     20
+    ]
+   ]
+  },
+  {
+   "id": "red-drink",
+   "cat": "drinks",
+   "name": "Red Drink",
+   "d": "Ice-cold strawberry soda water.",
+   "o": [
+    [
+     "Cup",
+     3
+    ],
+    [
+     "Gallon",
+     12
+    ]
+   ]
+  }
+ ]
+}

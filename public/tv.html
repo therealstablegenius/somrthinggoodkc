@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Something Good TV</title>
+<meta name="claude:search" content="Something Good TV, a 24/7 online TV channel that plays a business's own YouTube videos in rotation like a broadcast channel. Viewers see what's on now with a live progress bar, a program guide with start times, and tap for sound. Black and gold styling with royal blue accents.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Playball&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07070a;--card:#14141a;--line:#2b2a26;--ink:#f4efe4;--mute:#b5ad9c;--gold:#e0b24f;--gold2:#a77a22;--blue:#2346e0;--navy:#14205f;--red:#e4572e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lato,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.mute{color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--line);background:#0b0b0d}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
+.logo{display:flex;align-items:baseline;gap:10px;flex:1;text-decoration:none;color:var(--ink);flex-wrap:wrap}
+.logo b{font-family:Playball,cursive;font-weight:400;font-size:30px;color:var(--gold)}
+.logo span{font-family:Cinzel,serif;font-size:15px;letter-spacing:.06em}
+.logo small{color:var(--mute);font-size:13px}
+.nav a{color:var(--mute);text-decoration:none;padding:8px 10px;font-size:15px}
+@media(max-width:520px){.nav{display:none}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="logo" href="tv.html"><b>Something Good</b><span>TV</span><small>by My Gifted Hands</small></a>
+  <nav class="nav" aria-label="Sections"><a href="index.html">Food</a><a href="shop.html">Oils</a></nav>
+</div></header>
+
+<style>
+.stage{padding:18px 0 8px}
+.screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--gold2);box-shadow:0 20px 70px rgba(0,0,0,.6)}
+#player,#player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.bug{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.55);border:1px solid rgba(224,178,79,.6);border-radius:99px;padding:4px 10px 4px 6px;pointer-events:none}
+.bug img{width:24px;height:24px;border-radius:50%}
+.bug span{font-family:Playball,cursive;color:var(--gold);font-size:16px}
+.onair{position:absolute;left:14px;top:14px;background:var(--red);color:#fff;font-weight:700;font-size:13px;border-radius:6px;padding:3px 8px;letter-spacing:.04em}
+.onair::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;margin-right:6px;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.2}}
+.sound{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--gold);color:#111;border:0;border-radius:99px;min-height:52px;padding:0 22px;font-weight:700;font-size:17px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.slate{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,#1b2a7a,#07070a 70%)}
+.slate h2{font-family:Playball,cursive;font-weight:400;color:var(--gold);font-size:clamp(34px,6vw,64px)}
+.slate p{color:#cfd6ff;max-width:44ch;margin:8px auto 0}
+.now{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 0}
+.now .t{flex:1 1 260px}
+.now .t small{color:var(--gold);font-family:Cinzel,serif;font-size:13px;letter-spacing:.05em}
+.now h1{font-size:clamp(20px,3vw,28px);margin-top:2px}
+.bar{height:6px;background:#23232b;border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--gold);width:0}
+</style>
+<main class="wrap stage">
+  <div class="screen">
+    <div id="player"></div>
+    <div class="slate" id="slate"><div><h2 id="slateT">Something Good TV</h2><p id="slateP">Loading the channel…</p></div></div>
+    <span class="onair" id="onair" hidden>ON AIR</span>
+    <div class="bug"><img src="icons/icon-192.png" alt=""><span>Something Good</span></div>
+    <button class="sound" id="soundBtn" type="button" hidden>Tap for sound</button>
+  </div>
+  <div class="now"><div class="t"><small>NOW PLAYING</small><h1 id="nowT">—</h1><div class="bar"><i id="nowBar"></i></div><div class="mute" id="nowTime" style="margin-top:4px"></div></div></div>
+</main>
+
+<style>
+.guide{padding:8px 0 50px}
+.guide h2{font-family:Playball,cursive;font-weight:400;color:var(--gold);font-size:34px}
+.tag{color:var(--mute);margin:4px 0 14px}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.row.on{border-color:var(--gold);background:#1c170b}
+.row b{font-family:Cinzel,serif;color:var(--gold);font-size:15px}
+.row .d{color:var(--mute);font-size:13px}
+</style>
+<section class="wrap guide">
+  <h2>Up next</h2>
+  <p class="tag" id="tagline"></p>
+  <div class="rows" id="rows"></div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtT=d=>d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const fmtDur=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
+let TV=null,list=[],player=null,cur=-1,demo=false,muted=true,ready=false;
+
+// Seeded shuffle so every viewer sees the same order
+function order(items,shuffle,seed){
+  const a=items.map((x,i)=>({...x,dur:x.dur||600,_i:i}));
+  if(!shuffle)return a;let s=seed>>>0||1;const r=()=>(s=(s*1664525+1013904223)>>>0)/2**32;
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
+}
+// Where the channel is "right now": loop of total length since the epoch
+function position(at=Date.now()){
+  const total=list.reduce((a,x)=>a+x.dur,0);if(!total)return null;
+  let t=((at-Date.parse(TV.epoch))/1000)%total;if(t<0)t+=total;
+  for(let i=0;i<list.length;i++){if(t<list[i].dur)return{i,offset:t,total};t-=list[i].dur}
+  return{i:0,offset:0,total};
+}
+function renderGuide(){
+  const p=position();if(!p)return;
+  let start=Date.now()-p.offset*1000;const rows=[];
+  for(let k=0;k<Math.min(12,list.length*3);k++){const i=(p.i+k)%list.length,v=list[i];rows.push({v,start:new Date(start),on:k===0});start+=v.dur*1000}
+  $('#rows').innerHTML=rows.map(r=>`<div class="row ${r.on?'on':''}"><b>${r.on?'NOW':esc(fmtT(r.start))}</b><span>${esc(r.v.title||'Untitled')}</span><span class="d">${fmtDur(r.v.dur)}</span></div>`).join('');
+}
+function tick(){
+  const p=position();if(!p)return;const v=list[p.i];
+  $('#nowT').textContent=v.title||'Something Good TV';
+  $('#nowBar').style.width=(p.offset/v.dur*100).toFixed(1)+'%';
+  $('#nowTime').textContent=`${fmtDur(p.offset)} / ${fmtDur(v.dur)}`;
+  if(ready&&p.i!==cur)play();
+  if(p.i!==tick.last){tick.last=p.i;renderGuide()}
+}
+function play(){
+  const p=position();if(!p||!player)return;cur=p.i;
+  player.loadVideoById({videoId:list[p.i].id,startSeconds:Math.floor(p.offset)});
+  if(muted)player.mute();else player.unMute();
+}
+function slate(t,p){$('#slate').hidden=false;$('#slateT').textContent=t;$('#slateP').textContent=p}
+
+function startYT(){
+  window.onYouTubeIframeAPIReady=()=>{
+    player=new YT.Player('player',{playerVars:{autoplay:1,mute:1,playsinline:1,controls:0,modestbranding:1,rel:0,disablekb:1,iv_load_policy:3},
+      events:{onReady:()=>{ready=true;$('#slate').hidden=true;$('#onair').hidden=false;$('#soundBtn').hidden=false;play()},
+        onStateChange:e=>{if(e.data===YT.PlayerState.ENDED){cur=-1;tick()}},
+        onError:()=>{ // video blocked from embedding or removed: skip ahead to the next one
+          const p=position();if(!p)return;TV.epoch=new Date(Date.parse(TV.epoch)-(list[p.i].dur-p.offset)*1000).toISOString();cur=-1;tick()}}});
+  };
+  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
+  s.onerror=()=>slate('Something Good TV','The channel plays on the live site. Here is today\'s lineup.');
+  document.head.append(s);
+  setTimeout(()=>{if(!ready&&!$('#slate').hidden)slate('Something Good TV','The channel plays on the live site. Here is today\'s lineup.')},6000);
+}
+$('#soundBtn').addEventListener('click',()=>{muted=false;try{player.unMute();player.setVolume(100);player.playVideo()}catch(e){}$('#soundBtn').hidden=true});
+
+(async()=>{
+  const get=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;return r.json()};
+  try{TV=await get('api/tv')}catch(e){demo=true;TV=await get('tv.json')}
+  $('#tagline').textContent=TV.tagline||'';
+  const items=TV.items?.length?TV.items:(TV.sample||[]).map(x=>({...x,id:''}));
+  list=order(items,TV.shuffle,Date.parse(TV.epoch)/1000);
+  if(!list.length){slate('Coming soon','New shows are on the way. Check back soon.');return}
+  renderGuide();tick();setInterval(tick,1000);
+  if(TV.items?.length)startYT();
+  else slate('Something Good TV',demo?'Sample lineup. Once videos are added from the kitchen screen, they play here around the clock.':'Shows are being added. Check back soon.');
+})();
+}
+</script>
+</body>
+</html>
