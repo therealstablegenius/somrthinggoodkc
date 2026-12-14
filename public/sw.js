@@ -1,6 +1,6 @@
 // Bump VERSION whenever app files change so phones pick up the update.
-const VERSION = 'mgh-v8';
-const SHELL = ['./', 'manifest.webmanifest', 'blend.js', 'shop.json', 'tv.json', 'menu.json', 'hero.jpg', 'icons/icon-192.png', 'icons/icon-512.png'];
+const VERSION = 'mgh-v10';
+const SHELL = ['./', 'manifest.webmanifest', 'blend.js', 'social.js', 'shop.json', 'tv.json', 'menu.json', 'hero.jpg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

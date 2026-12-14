@@ -25,6 +25,11 @@ export default {
       }
       if (p.startsWith('/media/')) return media(env, p.slice(7));
       if (p === '/api/popups') return json(await publicPopups(env));
+      if (p === '/api/social' && req.method === 'GET') {
+        const o = await env.BUCKET.get('social.json');
+        return json(o ? await o.json() : { posts: [] }, 200, { 'cache-control': 'public, max-age=60' });
+      }
+      if (p === '/api/kitchen' && req.method === 'GET') return json(await kitchenState(env), 200, { 'cache-control': 'no-cache' });
       if (p === '/api/shop' && req.method === 'GET') return json(await getShop(env, url), 200, { 'cache-control': 'no-cache' });
       if (p === '/api/shop/checkout' && req.method === 'POST') return shopCheckout(req, env, url);
       if (p === '/api/tv' && req.method === 'GET') return json(await getTv(env, url), 200, { 'cache-control': 'no-cache' });
@@ -88,6 +93,8 @@ const e164 = p => { const d = String(p || '').replace(/\D/g, ''); return d.lengt
 
 async function checkout(req, env, url) {
   if (!env.STRIPE_SECRET) return bad('payments not set up', 503);
+  const ks = await kitchenState(env);
+  if (!ks.open) return bad(ks.message || 'The kitchen is closed right now. Check back soon!');
   const b = await req.json();
   const menu = await getMenu(env, url);
   const items = [];
@@ -318,6 +325,20 @@ async function admin(req, env, url, path, ctx) {
     await env.DB.prepare('DELETE FROM popups WHERE id=?').bind(m[1]).run();
     return json({ ok: true });
   }
+  if (path === 'social' && M === 'PUT') {
+    const b = await req.json();
+    const ok = /^https:\/\/(www\.|m\.|vm\.|vt\.)?(facebook\.com|fb\.watch|tiktok\.com|instagram\.com|x\.com|twitter\.com|youtube\.com|youtu\.be|threads\.net|threads\.com)\//;
+    const posts = (Array.isArray(b.posts) ? b.posts : []).map(x => ({ url: String(x.url || '').trim().slice(0, 400), name: String(x.name || '').slice(0, 60), quote: String(x.quote || '').slice(0, 200) }))
+      .filter(x => ok.test(x.url)).slice(0, 60);
+    await env.BUCKET.put('social.json', JSON.stringify({ posts, updated: now() }), { httpMetadata: { contentType: 'application/json' } });
+    return json({ posts });
+  }
+  if (path === 'kitchen' && M === 'PUT') {
+    const b = await req.json();
+    const st = { open: !!b.open, message: String(b.message || '').slice(0, 160), updated: now() };
+    await env.BUCKET.put('kitchen.json', JSON.stringify(st), { httpMetadata: { contentType: 'application/json' } });
+    return json(st);
+  }
   if (path === 'shop' && M === 'PUT') {
     const shop = await req.json();
     try { validateShop(shop); } catch (e) { return bad(e.message); }
@@ -437,6 +458,12 @@ async function admin(req, env, url, path, ctx) {
   return bad('not found', 404);
 }
 
+// ---------- kitchen open / closed ----------
+async function kitchenState(env) {
+  const o = await env.BUCKET.get('kitchen.json');
+  return o ? o.json() : { open: true, message: '' };
+}
+
 // ---------- oils shop ----------
 async function getShop(env, url) {
   const o = await env.BUCKET.get('shop.json');
@@ -469,8 +496,12 @@ async function shopCheckout(req, env, url) {
       items.push({ id: s.id, name: s.name, size: shop.perfumeSize, qty, cents: Math.round(s.price * 100), kind: 'perfume', formula, cure: shop.cureDays.perfume });
     } else if (l.t === 'hair') {
       const c = l.cfg || {};
+      const isButter = c.product === 'butter';
       const carriers = [...new Set(c.carriers || [])].filter(id => L[id]?.type === 'carrier' && L[id].hair);
-      if (!carriers.length || carriers.length > shop.hair.maxCarriers) return bad('Pick one to three carrier oils.');
+      const butters = [...new Set(c.butters || [])].filter(id => L[id]?.type === 'butter');
+      if (isButter) {
+        if (!butters.length || butters.length > (shop.hair.maxButters || 2) || carriers.length > (shop.hair.maxButterOils || 2)) return bad('Pick one or two butters and up to two oils.');
+      } else if (!carriers.length || carriers.length > shop.hair.maxCarriers) return bad('Pick one to three carrier oils.');
       let scent = null;
       if (c.scent?.kind === 'sig' && shop.signatures.some(s => s.id === c.scent.id)) scent = { kind: 'sig', id: c.scent.id };
       else if (c.scent?.kind === 'eo') {
@@ -478,13 +509,14 @@ async function shopCheckout(req, env, url) {
         if (!ids.length || ids.length > shop.hair.maxEos) return bad('Pick one to three essential oils.');
         scent = { kind: 'eo', ids };
       }
-      const cfg = { carriers, strength: [0, 1, 2].includes(c.strength) ? c.strength : 1, scent };
-      const formula = Blend.hair(cfg, shop), chk = Blend.check(formula, 'hair', shop);
-      if (!chk.ok) return bad('That hair oil is too strong: ' + chk.issues[0]);
+      const cfg = { product: isButter ? 'butter' : 'oil', butters, carriers, strength: [0, 1, 2].includes(c.strength) ? c.strength : 1, scent };
+      const formula = isButter ? Blend.butter(cfg, shop) : Blend.hair(cfg, shop), chk = Blend.check(formula, 'hair', shop);
+      if (!chk.ok) return bad('That blend is too strong: ' + chk.issues[0]);
       const scentName = scent ? (scent.kind === 'sig' ? shop.signatures.find(s => s.id === scent.id).name : scent.ids.map(id => L[id].name).join(' + ')) + ' · ' + shop.hair.strengths[cfg.strength][0] : 'Unscented';
-      items.push({ id: 'hair', name: 'Custom hair oil', size: shop.hair.size, qty, kind: 'hair', formula, cure: shop.cureDays.hair,
-        cents: Math.round((shop.hair.base + carriers.reduce((a, id) => a + (L[id].add || 0), 0)) * 100),
-        opt: carriers.map(id => L[id].name).join(' + ') + ' · ' + scentName });
+      items.push({ id: isButter ? 'butter' : 'hair', name: isButter ? 'Custom hair butter' : 'Custom hair oil', size: isButter ? shop.hair.butterSize : shop.hair.size, qty,
+        kind: 'hair', formula, cure: shop.cureDays[isButter ? 'butter' : 'hair'] || 2,
+        cents: Math.round(((isButter ? shop.hair.butterBase : shop.hair.base) + [...butters, ...carriers].reduce((a, id) => a + (L[id].add || 0), 0)) * 100),
+        opt: [...butters, ...carriers].map(id => L[id].name).join(' + ') + ' · ' + scentName });
     } else if (l.t === 'good') {
       const g = (shop.goods || []).find(x => x.id === l.id);
       if (!g || !(g.price > 0)) return bad('A product in your bag is no longer available.');

@@ -51,6 +51,16 @@ button{cursor:pointer}
   <a class="pill" id="mineLink" href="order.html">My orders</a>
   <button class="pill cartbtn" id="cartBtn" aria-label="Open your order">Order <span id="cartCount">0</span></button>
 </div></header>
+<style>
+.ksign{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;font-weight:700;letter-spacing:.02em;text-align:center}
+.ksign.open{background:#123d22;color:#c9f5d6;border-bottom:1px solid #2f8f4e}
+.ksign.closed{background:#3d1412;color:#ffd2cb;border-bottom:1px solid #c2412d}
+.ksign i{width:12px;height:12px;border-radius:50%;flex:none;background:currentColor}
+.ksign.open i{background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.25);animation:kp 1.8s infinite}
+@keyframes kp{50%{box-shadow:0 0 0 8px rgba(74,222,128,0)}}
+.ksign span{font-weight:400;opacity:.9}
+</style>
+<div class="ksign open" id="ksign" role="status"><i></i><b id="kTitle">Kitchen open</b><span id="kMsg"></span></div>
 <div id="demoBar" hidden style="background:var(--navy);border-bottom:1px solid #2b3a8f;font-size:14px"><div class="wrap" style="padding-block:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
   <span style="flex:1 1 260px"><b style="color:var(--gold)">App preview.</b> Tap around and place a test order. Payment and texts are simulated, and nothing is charged.</span>
   <a class="pill" href="kitchen.html" style="min-height:38px">See the kitchen screen</a></div></div>
@@ -68,11 +78,19 @@ button{cursor:pointer}
 .a1{background:var(--gold);color:#111}.a2{border:1px solid var(--blue)!important;color:#dfe5ff;background:var(--navy)}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero img{order:-1;max-height:44vh;object-fit:cover;object-position:top}}
 </style>
+<style>
+.motto{display:flex;align-items:center;justify-content:center;gap:18px;padding:16px;color:var(--gold);font-family:Cinzel,serif;font-size:12px;letter-spacing:.42em;text-transform:uppercase;text-align:center}
+.motto::before,.motto::after{content:'';height:1px;flex:1;max-width:160px;background:linear-gradient(90deg,transparent,var(--gold2))}
+.motto::after{transform:scaleX(-1)}
+.motto.dark{color:#b9aa8a;font-size:11px;letter-spacing:.5em}
+.kicker{font-family:Cinzel,serif;color:var(--gold);font-size:13px;letter-spacing:.55em;text-transform:uppercase;margin:0 0 10px}
+</style>
 <section class="hero" id="top"><div class="wrap">
   <div>
+    <p class="kicker">Something Good</p>
     <h1><span class="script">My Gifted Hands</span><span class="caps">Catering</span></h1>
     <p class="script" style="font-size:26px;margin:10px 0 4px">Taste the love in every bite</p>
-    <p>Soul food made from scratch, from Sunday dinner plates to spicy bowls with real heat. Catch us at pop-ups around town: order ahead, pay online, pick a pickup time, and we'll let you know the second it's ready. Catering for cookouts, reunions, parties and family meals too.</p>
+    <p>Soul food made from scratch, served like a VIP. From Sunday dinner plates to spicy bowls with real heat. Catch us at pop-ups around town: order ahead, pay online, pick a pickup time, and we'll let you know the second it's ready. Catering for cookouts, reunions, parties and family meals too.</p>
     <div class="cta"><a class="a1" href="#featured">Try a spicy bowl</a><a class="a2" href="#popups">Pop-up schedule</a></div>
   </div>
   <img src="hero.jpg" alt="My Gifted Hands Catering flier: the chef in a black chef's coat with ribs, mac and cheese, greens and wings">
@@ -110,6 +128,7 @@ button{cursor:pointer}
   <div class="fnav"><button type="button" id="fPrev" aria-label="Previous bowl">‹</button><button type="button" id="fNext" aria-label="Next bowl">›</button></div>
 </div></section>
 
+<div class="motto dark" aria-label="Eat here or we'll both starve">Eat here or we'll both starve</div>
 <style>
 .pops{padding:30px 0 10px}
 .pops h2,.menu h2{font-size:clamp(32px,5vw,44px)}
@@ -169,6 +188,26 @@ button{cursor:pointer}
 </div></main>
 
 <style>
+.soc{padding:40px 0;border-top:1px solid var(--line);background:linear-gradient(180deg,#0d0d10,var(--bg))}
+.soc h2{font-family:Playball,cursive;font-weight:400;color:var(--gold);font-size:clamp(34px,5vw,46px)}
+.soc .lead{color:var(--mute);margin:6px 0 0}
+.soc-grid{columns:3 300px;column-gap:16px;margin-top:20px}
+.soc-card{break-inside:avoid;margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.soc-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.soc-badge{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:#222;color:#fff}
+.soc-tiktok{background:#111;border:1px solid #25f4ee}.soc-instagram{background:#c13584}.soc-facebook{background:#1877f2}.soc-x{background:#000;border:1px solid #444}.soc-youtube{background:#e62117}.soc-threads{background:#000;border:1px solid #555}
+.soc-quote{margin:0;font-size:17px;color:var(--ink)}
+.soc-embed{display:flex;justify-content:center;overflow:hidden;border-radius:10px}
+.soc-acts{display:flex;gap:8px;flex-wrap:wrap}
+.soc-btn{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--gold2);background:none;color:var(--gold);font:inherit;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.soc-share{display:flex;gap:8px;flex-wrap:wrap;font-size:14px}.soc-share a,.soc-share button{color:var(--gold);background:none;border:0;font:inherit;cursor:pointer;padding:4px}
+</style>
+<section class="soc" id="love" hidden data-social><div class="wrap">
+  <h2>Love from our people</h2>
+  <p class="lead">Real posts from real customers. Tap through to comment on the original, or share the love.</p>
+  <div class="soc-grid" data-social-grid></div>
+</div></section>
+<style>
 .cater{background:var(--navy);border-top:3px solid var(--gold)}
 .cater .wrap{padding-block:36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 .cater h2{font-size:clamp(32px,5vw,46px)}
@@ -181,6 +220,7 @@ footer a{color:var(--gold)}
 </style>
 <section class="cater" id="cater"><div class="wrap">
   <div>
+    <p class="kicker" style="font-size:11px">VIP catering</p>
     <h2 class="script">Feeding a crowd?</h2>
     <p>Party trays and family packs for events, by the half pan (about 10–12 people) or full pan (about 20–25). Pick your date, pay ahead, and choose pickup or delivery.</p>
     <p class="cta"><button class="a1" type="button" id="caterBtn">Start a catering order</button></p>
@@ -191,7 +231,7 @@ footer a{color:var(--gold)}
     <li><b>3</b><span>Get a text or phone alert when it's ready. Walk up, grab it, go.</span></li>
   </ol>
 </div></section>
-<footer id="foot"><p class="script" style="font-size:24px;margin:0">Good food… great mood…</p><p>My Gifted Hands Catering · Pop-ups and catering</p></footer>
+<footer id="foot"><div class="motto">Something Good</div><p class="script" style="font-size:24px;margin:0">Good food… great mood…</p><p>My Gifted Hands Catering · Pop-ups &amp; VIP catering · somethinggoodkc.vip</p><div class="motto dark">Eat here or we'll both starve</div></footer>
 
 <style>
 .sheet{position:fixed;inset:0;z-index:50;display:none}
@@ -301,6 +341,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 </div>
 <div id="dsNote" role="status" hidden></div>
 
+<script src="social.js"></script>
 <script>
 {
 /* Phone/email for the no-payment fallback (used before Stripe is connected). */
@@ -314,7 +355,15 @@ const localDate=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).pad
 const niceDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
 const niceTime=t=>{if(!t)return'';const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
 
-let CATS=[],MENU=[],POPS=[],PHOTOS={},API=null,DEMO=false;
+let CATS=[],MENU=[],POPS=[],PHOTOS={},API=null,DEMO=false,KITCHEN=null;
+function renderKitchen(){
+  const k=KITCHEN||{open:true};const el=$('#ksign');
+  el.className='ksign '+(k.open?'open':'closed');
+  $('#kTitle').textContent=k.open?'Kitchen open':'Kitchen closed';
+  $('#kMsg').textContent=k.message?'· '+k.message:(k.open?'· Taking orders now':"· Eat here or we'll both starve. Just not right now.");
+  const pb=$('#payBtn');if(pb){pb.disabled=!k.open;pb.textContent=k.open?'Pay now':'Kitchen closed'}
+}
+async function loadKitchen(){try{KITCHEN=await getJSON(DEMO?'kitchen.json':'api/kitchen')}catch(e){KITCHEN={open:true,message:''}}renderKitchen()}
 let cart=store.get('mgh-cart',[]);
 let kind=store.get('mgh-kind','popup'),popId=store.get('mgh-pop',null),slot=null,active='all';
 const form=store.get('mgh-form',{});
@@ -479,6 +528,7 @@ async function pay(){
   if(kind==='popup'&&(!curPop()||!slot))return say('Pick a pop-up and a pickup time.',1);
   if(kind==='catering'&&!v('#fDate'))return say('Pick your event date.',1);
   if(!v('#fName')||v('#fPhone').replace(/\D/g,'').length<10)return say('Add your name and a 10-digit mobile number.',1);
+  if(KITCHEN&&!KITCHEN.open)return say(KITCHEN.message||'The kitchen is closed right now. Check back soon!',1);
   if(DEMO)return demoPay(L,v);
   const btn=$('#payBtn');btn.disabled=true;btn.textContent='Starting secure checkout…';say('');
   try{
@@ -563,8 +613,9 @@ async function loadPops(){
   $('#menuNote').textContent=DEMO?'Sample prices. The menu and prices are set from the kitchen screen.':'';$('#demoBar').hidden=!DEMO;
   if(API){try{PHOTOS=await getJSON('api/photos')}catch(e){}}
   if(kind!=='catering')kind='popup';
-  await loadPops();
-  setInterval(()=>{if(!document.hidden&&!DEMO)loadPops()},60000);
+  await loadPops();await loadKitchen();
+  try{SocialWall.mount(document.querySelector('[data-social]'),(await getJSON(DEMO?'social.json':'api/social')).posts,{title:'My Gifted Hands'})}catch(e){}
+  setInterval(()=>{if(!document.hidden&&!DEMO){loadPops();loadKitchen()}},60000);
 })();
 }
 </script>

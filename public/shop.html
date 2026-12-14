@@ -60,11 +60,19 @@ button{cursor:pointer}
 .facts li{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px;color:var(--mute)}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.vials{min-height:150px;order:-1}}
 </style>
+<style>
+.motto{display:flex;align-items:center;justify-content:center;gap:18px;padding:16px;color:var(--gold);font-family:Cinzel,serif;font-size:12px;letter-spacing:.42em;text-transform:uppercase;text-align:center}
+.motto::before,.motto::after{content:'';height:1px;flex:1;max-width:160px;background:linear-gradient(90deg,transparent,var(--gold2))}
+.motto::after{transform:scaleX(-1)}
+.motto.dark{color:#b9aa8a;font-size:11px;letter-spacing:.5em}
+.kicker{font-family:Cinzel,serif;color:var(--gold);font-size:13px;letter-spacing:.55em;text-transform:uppercase;margin:0 0 10px}
+</style>
 <section class="hero"><div class="wrap">
   <div>
+    <p class="kicker">Something Good</p>
     <h1 class="script">Hand-blended oils</h1>
-    <p>Perfume oils and custom hair oils from My Gifted Hands, mixed by hand in small batches from organic carriers and pure essential oils. Every batch rests before it reaches you, and every bottle carries its batch number.</p>
-    <div class="cta"><a class="a1" href="#fragrances">Signature fragrances</a><a class="a2" href="#hair">Build a hair oil</a><a class="a2" href="#care">Hair &amp; body care</a></div>
+    <p>Perfume oils, custom hair oils and whipped hair butters from My Gifted Hands, mixed by hand in small batches from organic carriers and pure essential oils. Every batch rests before it reaches you, and every bottle carries its batch number.</p>
+    <div class="cta"><a class="a1" href="#fragrances">Signature fragrances</a><a class="a2" href="#hair">Build a hair oil or butter</a><a class="a2" href="#care">Hair &amp; body care</a></div>
     <ul class="facts"><li>10 signature blends</li><li>Perfume oils rest 14 days</li><li>Ground shipping in the US</li><li>Pickup at our pop-ups</li></ul>
   </div>
   <div class="vials" aria-hidden="true">
@@ -134,11 +142,13 @@ details .in{font-size:13px;color:var(--mute);display:grid;gap:6px}
 @media(max-width:860px){.builder{grid-template-columns:minmax(0,1fr)}.sum{position:static}}
 </style>
 <section class="sec hair" id="hair"><div class="wrap">
-  <h2 class="script">Build your hair oil</h2>
-  <p>Pick up to three organic carrier oils, then a scent. Scent strength stays scalp-safe: the app won't let a blend go past the limit for any oil. Rested 2 days before pickup or shipping.</p>
+  <h2 class="script" id="hairH">Build your hair oil</h2>
+  <p id="hairP"></p>
+  <div class="chips" id="prodKind" role="group" aria-label="Product" style="margin-top:12px"></div>
   <div class="builder">
     <div>
-      <div class="step"><h3>1 · Carrier oils (up to 3)</h3><div class="chips" id="carriers"></div></div>
+      <div class="step" id="butterStep" hidden><h3>1 · Butters (up to 2)</h3><div class="chips" id="butters"></div></div>
+      <div class="step"><h3 id="carH">1 · Carrier oils (up to 3)</h3><div class="chips" id="carriers"></div></div>
       <div class="step"><h3>2 · Scent</h3>
         <div class="chips" id="scentKind" role="group" aria-label="Scent type"></div>
         <div id="scentSig" style="margin-top:10px" hidden><select id="sigSel" aria-label="Signature scent" style="width:100%;min-height:44px;border-radius:10px;border:1px solid #2b3a8f;background:#0f1640;padding:0 10px"></select></div>
@@ -168,7 +178,27 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:13px;text-align:center}
     <div class="buy"><b id="consultPrice"></b><button class="add" type="submit" id="consultAdd">Add to bag</button></div>
   </form>
 </div></section>
-<footer><p class="script" style="font-size:22px;margin:0">Taste the love in every bite… and every drop</p><p>Hand-blended by My Gifted Hands · Batch-numbered · Ships ground within the US</p></footer>
+<style>
+.soc{padding:40px 0;border-top:1px solid var(--line);background:linear-gradient(180deg,#0d0d10,var(--bg))}
+.soc h2{font-family:Playball,cursive;font-weight:400;color:var(--gold);font-size:clamp(34px,5vw,46px)}
+.soc .lead{color:var(--mute);margin:6px 0 0}
+.soc-grid{columns:3 300px;column-gap:16px;margin-top:20px}
+.soc-card{break-inside:avoid;margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.soc-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.soc-badge{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:#222;color:#fff}
+.soc-tiktok{background:#111;border:1px solid #25f4ee}.soc-instagram{background:#c13584}.soc-facebook{background:#1877f2}.soc-x{background:#000;border:1px solid #444}.soc-youtube{background:#e62117}.soc-threads{background:#000;border:1px solid #555}
+.soc-quote{margin:0;font-size:17px;color:var(--ink)}
+.soc-embed{display:flex;justify-content:center;overflow:hidden;border-radius:10px}
+.soc-acts{display:flex;gap:8px;flex-wrap:wrap}
+.soc-btn{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--gold2);background:none;color:var(--gold);font:inherit;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.soc-share{display:flex;gap:8px;flex-wrap:wrap;font-size:14px}.soc-share a,.soc-share button{color:var(--gold);background:none;border:0;font:inherit;cursor:pointer;padding:4px}
+</style>
+<section class="soc" id="love" hidden data-social><div class="wrap">
+  <h2>Love from our people</h2>
+  <p class="lead">Real posts from real customers. Tap through to comment on the original, or share the love.</p>
+  <div class="soc-grid" data-social-grid></div>
+</div></section>
+<footer><div class="motto">Something Good</div><p class="script" style="font-size:22px;margin:0">Taste the love in every bite… and every drop</p><p>Hand-blended by My Gifted Hands · Batch-numbered · Ships ground within the US</p></footer>
 
 <style>
 .sheet{position:fixed;inset:0;z-index:50;display:none}.sheet.open{display:block}
@@ -219,6 +249,7 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:13px;text-align:center}
     <button class="add" id="doneClose" type="button">Keep shopping</button></div></div>
 
 <script src="blend.js"></script>
+<script src="social.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -230,7 +261,7 @@ const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleD
 const B=window.Blend;
 let SHOP=null,L={},API=null,DEMO=false,POPS=[];
 let bag=store.get('mgh-bag',[]),ful=store.get('mgh-ful','pickup');
-const cfg={carriers:['jojoba'],kind:'none',sig:'',eos:[],strength:1};
+const cfg={product:'oil',butters:['shea'],carriers:['jojoba'],kind:'none',sig:'',eos:[],strength:1};
 
 /* ---------- signatures ---------- */
 function pyramid(s){const g={top:[],heart:[],base:[]};for(const [id] of s.f){const i=L[id];if(i)g[i.note].push(i.name)}
@@ -255,12 +286,22 @@ function renderGoods(){
 
 /* ---------- hair builder ---------- */
 const H=()=>SHOP.hair;
-function hairCfg(){return{carriers:cfg.carriers,strength:cfg.strength,scent:cfg.kind==='sig'&&cfg.sig?{kind:'sig',id:cfg.sig}:cfg.kind==='eo'&&cfg.eos.length?{kind:'eo',ids:cfg.eos}:null}}
-function hairPrice(c){return H().base+c.carriers.reduce((a,id)=>a+(L[id]?.add||0),0)}
-function strengthOk(i){if(cfg.kind==='none')return true;return B.check(B.hair({...hairCfg(),strength:i},SHOP),'hair',SHOP).ok}
+const isB=()=>cfg.product==='butter';
+const maxCar=()=>isB()?(H().maxButterOils||2):H().maxCarriers;
+function buildF(c){return c.product==='butter'?B.butter(c,SHOP):B.hair(c,SHOP)}
+function hairCfg(){return{product:cfg.product,butters:isB()?cfg.butters:undefined,carriers:isB()?cfg.carriers.slice(0,maxCar()):cfg.carriers,strength:cfg.strength,scent:cfg.kind==='sig'&&cfg.sig?{kind:'sig',id:cfg.sig}:cfg.kind==='eo'&&cfg.eos.length?{kind:'eo',ids:cfg.eos}:null}}
+function hairPrice(c){return (c.product==='butter'?(H().butterBase||26):H().base)+[...(c.carriers||[]),...(c.butters||[])].reduce((a,id)=>a+(L[id]?.add||0),0)}
+function strengthOk(i){if(cfg.kind==='none')return true;return B.check(buildF({...hairCfg(),strength:i}),'hair',SHOP).ok}
 function renderHair(){
+  $('#hairH').textContent=isB()?'Build your hair butter':'Build your hair oil';
+  $('#hairP').textContent=isB()?'Pick one or two whipped butters and up to two oils, then a scent. Same scalp-safe limits as our hair oils. Rested 2 days before pickup or shipping.':'Pick up to three organic carrier oils, then a scent. Scent strength stays scalp-safe: the app won\'t let a blend go past the limit for any oil. Rested 2 days before pickup or shipping.';
+  $('#prodKind').innerHTML=[['oil','Hair oil'],['butter','Hair butter']].map(([k,n])=>`<button type="button" data-prod="${k}" aria-pressed="${cfg.product===k}">${n}</button>`).join('');
+  $('#butterStep').hidden=!isB();
+  $('#carH').textContent=isB()?'2 · Oils (up to 2, optional)':'1 · Carrier oils (up to 3)';
+  if(isB())cfg.carriers=cfg.carriers.slice(0,maxCar());
+  $('#butters').innerHTML=SHOP.library.filter(i=>i.type==='butter').map(i=>`<button type="button" data-but="${esc(i.id)}" aria-pressed="${cfg.butters.includes(i.id)}" ${!cfg.butters.includes(i.id)&&cfg.butters.length>=(H().maxButters||2)?'disabled':''}>${esc(i.name)}<small>${esc(i.origin||'')}${i.add?` · +${money(i.add)}`:''}</small></button>`).join('');
   const carriers=SHOP.library.filter(i=>i.type==='carrier'&&i.hair);
-  $('#carriers').innerHTML=carriers.map(i=>`<button type="button" data-car="${esc(i.id)}" aria-pressed="${cfg.carriers.includes(i.id)}" ${!cfg.carriers.includes(i.id)&&cfg.carriers.length>=H().maxCarriers?'disabled':''}>${esc(i.name)}<small>${esc(i.origin||'')}${i.add?` · +${money(i.add)}`:''}</small></button>`).join('');
+  $('#carriers').innerHTML=carriers.map(i=>`<button type="button" data-car="${esc(i.id)}" aria-pressed="${cfg.carriers.includes(i.id)}" ${!cfg.carriers.includes(i.id)&&cfg.carriers.length>=maxCar()?'disabled':''}>${esc(i.name)}<small>${esc(i.origin||'')}${i.add?` · +${money(i.add)}`:''}</small></button>`).join('');
   $('#scentKind').innerHTML=[['none','Unscented'],['sig','Signature scent'],['eo','Pick oils']].map(([k,n])=>`<button type="button" data-kind="${k}" aria-pressed="${cfg.kind===k}">${n}</button>`).join('');
   $('#scentSig').hidden=cfg.kind!=='sig';$('#scentEo').hidden=cfg.kind!=='eo';
   $('#sigSel').innerHTML='<option value="">Choose a fragrance</option>'+SHOP.signatures.map(s=>`<option value="${esc(s.id)}" ${s.id===cfg.sig?'selected':''}>${esc(s.name)}</option>`).join('');
@@ -270,19 +311,19 @@ function renderHair(){
   $('#strengths').innerHTML=H().strengths.map(([n,p],i)=>`<button type="button" data-str="${i}" aria-pressed="${i===cfg.strength}" ${strengthOk(i)?'':'disabled'}>${n}<small>${p}% scent</small></button>`).join('');
   const anyOk=H().strengths.some((_,i)=>strengthOk(i));
   $('#strNote').textContent=cfg.kind==='none'?'':anyOk?'Greyed-out strengths would put an oil over its scalp-safe limit.':'This combination is too strong at every strength. Add another oil to spread it out.';
-  const hc=hairCfg(),f=B.hair(hc,SHOP),c=B.check(f,'hair',SHOP),ready=(cfg.kind==='none'||hc.scent)&&cfg.carriers.length&&c.ok;
-  $('#hairSum').innerHTML=`<h3>Your hair oil</h3><div>${f.map(x=>`<div class="frow"><span>${esc(L[x.id]?.name||x.id)}</span><span>${x.pct}%</span></div>`).join('')}</div>
+  const hc=hairCfg(),f=buildF(hc),c=B.check(f,'hair',SHOP),ready=(cfg.kind==='none'||hc.scent)&&(isB()?cfg.butters.length:cfg.carriers.length)&&c.ok;
+  $('#hairSum').innerHTML=`<h3>Your hair ${isB()?'butter':'oil'}</h3><div>${f.map(x=>`<div class="frow"><span>${esc(L[x.id]?.name||x.id)}</span><span>${x.pct}%</span></div>`).join('')}</div>
     ${c.flags.filter(x=>!/Use fresh|FCF|sensitizer/.test(x)).map(x=>`<div class="warn">${esc(x[0].toUpperCase()+x.slice(1))}</div>`).join('')}
     ${c.issues.map(x=>`<div class="err">${esc(x)}</div>`).join('')}
-    <p class="note" style="margin:0">${esc(H().size)} · rested ${SHOP.cureDays.hair} days · ${esc(c.inci.length)} ingredients</p>
+    <p class="note" style="margin:0">${esc(isB()?H().butterSize:H().size)} · rested ${SHOP.cureDays[isB()?'butter':'hair']||2} days · ${esc(c.inci.length)} ingredients</p>
     <div class="buy"><b>${money(hairPrice(hc))}</b><button class="add" type="button" id="hairAdd" ${ready?'':'disabled'}>Add to bag</button></div>`;
 }
 
 /* ---------- bag ---------- */
 function lineInfo(l){
   if(l.t==='sig'){const s=SHOP.signatures.find(x=>x.id===l.id);return s&&{name:s.name,sub:SHOP.perfumeSize,price:s.price,cure:SHOP.cureDays.perfume}}
-  if(l.t==='hair'){const c=l.cfg,sc=c.scent?.kind==='sig'?SHOP.signatures.find(x=>x.id===c.scent.id)?.name:c.scent?.ids?.map(id=>L[id]?.name).join(' + ');
-    return{name:'Custom hair oil',sub:[c.carriers.map(id=>L[id]?.name).join(' + '),sc?`${sc} · ${H().strengths[c.strength][0]}`:'Unscented'].join(' · '),price:hairPrice(c),cure:SHOP.cureDays.hair}}
+  if(l.t==='hair'){const c=l.cfg,bt=c.product==='butter',sc=c.scent?.kind==='sig'?SHOP.signatures.find(x=>x.id===c.scent.id)?.name:c.scent?.ids?.map(id=>L[id]?.name).join(' + ');
+    return{name:bt?'Custom hair butter':'Custom hair oil',sub:[[...(c.butters||[]),...c.carriers].map(id=>L[id]?.name).join(' + '),sc?`${sc} · ${H().strengths[c.strength][0]}`:'Unscented'].join(' · '),price:hairPrice(c),cure:SHOP.cureDays.hair}}
   if(l.t==='good'){const g=(SHOP.goods||[]).find(x=>x.id===l.id);return g&&{name:g.name,sub:g.size,price:g.price,cure:g.cure||0}}
   if(l.t==='consult')return{name:SHOP.consult.name,sub:[l.love&&'Loves: '+l.love,l.avoid&&'Avoids: '+l.avoid].filter(Boolean).join(' · '),price:SHOP.consult.price,cure:0};
 }
@@ -328,7 +369,9 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.sig)addLine({t:'sig',id:d.sig},t);
   else if(d.good)addLine({t:'good',id:d.good},t);
-  else if(d.car){const i=cfg.carriers.indexOf(d.car);if(i>=0){if(cfg.carriers.length>1)cfg.carriers.splice(i,1)}else if(cfg.carriers.length<H().maxCarriers)cfg.carriers.push(d.car);renderHair()}
+  else if(d.car){const i=cfg.carriers.indexOf(d.car);if(i>=0){if(cfg.carriers.length>1||isB())cfg.carriers.splice(i,1)}else if(cfg.carriers.length<maxCar())cfg.carriers.push(d.car);renderHair()}
+  else if(d.but){const i=cfg.butters.indexOf(d.but);if(i>=0){if(cfg.butters.length>1)cfg.butters.splice(i,1)}else if(cfg.butters.length<(H().maxButters||2))cfg.butters.push(d.but);renderHair()}
+  else if(d.prod){cfg.product=d.prod;renderHair()}
   else if(d.kind){cfg.kind=d.kind;renderHair()}
   else if(d.eo){const i=cfg.eos.indexOf(d.eo);i>=0?cfg.eos.splice(i,1):cfg.eos.length<H().maxEos&&cfg.eos.push(d.eo);renderHair()}
   else if(d.str){cfg.strength=+d.str;renderHair()}
@@ -359,6 +402,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serv
   $('#consultDesc').textContent=SHOP.consult.desc;$('#consultPrice').textContent=money(SHOP.consult.price);
   bag=bag.filter(lineInfo);
   renderSigs();renderGoods();renderHair();renderBag();
+  try{SocialWall.mount(document.querySelector('[data-social]'),(await get(DEMO?'social.json':'api/social')).posts,{title:'My Gifted Hands Oils'})}catch(e){}
 })();
 }
 </script>

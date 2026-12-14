@@ -17,7 +17,8 @@
  ],
  "cureDays": {
   "perfume": 14,
-  "hair": 2
+  "hair": 2,
+  "butter": 2
  },
  "library": [
   {
@@ -397,6 +398,45 @@
    "hair": true,
    "add": 5,
    "origin": "Amazon"
+  },
+  {
+   "id": "shea",
+   "name": "Organic Unrefined Shea Butter",
+   "inci": "Butyrospermum Parkii (Shea) Butter",
+   "type": "butter",
+   "fp": null,
+   "origin": "West Africa",
+   "add": 0,
+   "flags": [
+    "shea (tree nut source)"
+   ]
+  },
+  {
+   "id": "mango",
+   "name": "Mango Butter",
+   "inci": "Mangifera Indica (Mango) Seed Butter",
+   "type": "butter",
+   "fp": null,
+   "origin": "India",
+   "add": 2
+  },
+  {
+   "id": "cupuacu",
+   "name": "Cupuaçu Butter",
+   "inci": "Theobroma Grandiflorum Seed Butter",
+   "type": "butter",
+   "fp": null,
+   "origin": "Amazon",
+   "add": 4
+  },
+  {
+   "id": "murumuru",
+   "name": "Murumuru Butter",
+   "inci": "Astrocaryum Murumuru Seed Butter",
+   "type": "butter",
+   "fp": null,
+   "origin": "Amazon",
+   "add": 5
   }
  ],
  "signatures": [
@@ -786,7 +826,11 @@
    "ylang",
    "clary"
   ],
-  "maxEos": 3
+  "maxEos": 3,
+  "butterSize": "8 oz jar",
+  "butterBase": 26,
+  "maxButters": 2,
+  "maxButterOils": 2
  },
  "consult": {
   "name": "Bespoke Fragrance Consultation",

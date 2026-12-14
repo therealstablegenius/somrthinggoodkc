@@ -41,6 +41,23 @@
     return merge(out);
   }
 
+  // Custom hair butter: 1-2 butters (65% of the base) + up to 2 oils (35%), same scent rules as hair oil
+  // cfg = { butters:[id], carriers:[id], strength, scent }
+  function butter(cfg, shop) {
+    const H = shop.hair;
+    const butters = [...new Set(cfg.butters || [])].slice(0, H.maxButters || 2);
+    const carriers = [...new Set(cfg.carriers || [])].slice(0, H.maxButterOils || 2);
+    const scented = hair({ carriers: [], strength: cfg.strength, scent: cfg.scent }, shop).filter(x => x.id !== 'vite');
+    const eo = scented.reduce((a, x) => a + x.pct, 0), vite = 0.5;
+    const rest = 100 - eo - vite;
+    const bShare = carriers.length ? rest * 0.65 : rest;
+    const out = [...scented];
+    for (const id of butters) out.push({ id, pct: round(bShare / butters.length) });
+    for (const id of carriers) out.push({ id, pct: round((rest - bShare) / carriers.length) });
+    out.push({ id: 'vite', pct: vite });
+    return merge(out);
+  }
+
   function merge(list) {
     const m = new Map();
     for (const x of list) m.set(x.id, round((m.get(x.id) || 0) + x.pct));
@@ -84,6 +101,6 @@
     return { code: 'ok', text: 'Above 93°C: ships as ordinary mail' };
   }
 
-  const api = { index, perfume, hair, check, shipClass, round };
+  const api = { index, perfume, hair, butter, check, shipClass, round };
   g.Blend = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

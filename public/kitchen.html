@@ -74,7 +74,9 @@ main{padding:16px 0 80px}
 <header class="top">
   <div class="wrap"><h1>Kitchen</h1>
     <div class="stats"><span><b id="sActive">–</b>active</span><span><b id="sCust">–</b>customers</span><span><b id="sSales">–</b>30-day sales</span></div>
+    <button id="kToggle" type="button" class="gr" aria-pressed="true">Kitchen open</button>
     <button id="logout" type="button">Lock</button></div>
+  <div class="wrap" id="kMsgRow" style="display:flex;gap:8px;padding-bottom:8px"><input id="kMsgIn" placeholder="Sign message (optional), e.g. Back Saturday at 5:30" aria-label="Sign message" style="flex:1"><button type="button" id="kMsgSave">Update sign</button></div>
   <div class="wrap tabs" role="toolbar" aria-label="Sections">
     <button type="button" data-view="orders" aria-pressed="true">Orders</button>
     <button type="button" data-view="popups" aria-pressed="false">Pop-ups</button>
@@ -82,6 +84,7 @@ main{padding:16px 0 80px}
     <button type="button" data-view="customers" aria-pressed="false">Customers</button>
     <button type="button" data-view="oils" aria-pressed="false">Oils</button>
     <button type="button" data-view="tv" aria-pressed="false">TV</button>
+    <button type="button" data-view="social" aria-pressed="false">Social</button>
   </div>
 </header>
 
@@ -266,6 +269,15 @@ main{padding:16px 0 80px}
     <div id="ytProbe" style="position:absolute;width:1px;height:1px;overflow:hidden;left:-9999px"></div>
   </div>
 </section>
+<section id="v-social" hidden>
+  <div class="card oc" style="display:grid;gap:10px"><h2 style="font-family:Cinzel,serif;color:var(--gold);font-size:18px">Customer love wall</h2>
+    <p class="mute" style="margin:0">Paste links to real customer posts on Facebook, TikTok, Instagram, X, YouTube or Threads. They show on the app as the original post, and customers comment and share on the platform. Only add posts the customer made public.</p>
+    <form id="socAdd" class="grid2" style="align-items:end"><label>Post link<input id="socUrl" placeholder="https://www.tiktok.com/@name/video/…" required></label>
+      <label>Customer name (optional)<input id="socName"></label><label>Pull quote (optional, their words)<input id="socQuote"></label><button class="b" type="submit">Add post</button></form>
+    <div class="tvl" id="socList"></div>
+    <div><button class="g" type="button" id="socSave">Save wall</button> <span class="mute" id="socMsg"></span></div>
+  </div>
+</section>
 </main>
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
@@ -309,9 +321,17 @@ document.querySelector('.tabs').addEventListener('click',e=>{
   const b=e.target.closest('[data-view]');if(!b)return;
   if(view==='menu'&&dirty&&b.dataset.view!=='menu')toast('Menu has unsaved changes.',1);
   view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  ['orders','popups','menu','customers','oils','tv'].forEach(v=>$('#v-'+v).hidden=v!==view);
-  ({orders:loadOrders,popups:loadPops,menu:()=>{},customers:loadCustomers,oils:loadOils,tv:loadTv})[view]();
+  ['orders','popups','menu','customers','oils','tv','social'].forEach(v=>$('#v-'+v).hidden=v!==view);
+  ({orders:loadOrders,popups:loadPops,menu:()=>{},customers:loadCustomers,oils:loadOils,tv:loadTv,social:loadSocial})[view]();
 });
+/* ---------- kitchen open / closed ---------- */
+let KST={open:true,message:''};
+function renderK(){const b=$('#kToggle');b.textContent=KST.open?'Kitchen open':'Kitchen closed';b.className=KST.open?'gr':'r';b.setAttribute('aria-pressed',KST.open);$('#kMsgIn').value=KST.message||''}
+async function loadK(){try{KST=DEMO?(MOCK.kitchen||{open:true,message:''}):await (await fetch('api/kitchen',{cache:'no-store'})).json()}catch(e){}renderK()}
+async function saveK(next){try{KST=await api('kitchen',{method:'PUT',body:JSON.stringify(next)});renderK();toast(KST.open?'Kitchen is OPEN. Customers can order.':'Kitchen is CLOSED. Ordering paused.')}catch(e){toast(e.message,1)}}
+$('#kToggle').addEventListener('click',()=>saveK({open:!KST.open,message:$('#kMsgIn').value}));
+$('#kMsgSave').addEventListener('click',()=>saveK({open:KST.open,message:$('#kMsgIn').value}));
+
 async function stats(){try{const s=await api('stats');$('#sActive').textContent=s.active;$('#sCust').textContent=s.customers;$('#sSales').textContent=money(s.sales30)}catch(e){}}
 
 /* ---------- orders ---------- */
@@ -500,7 +520,9 @@ $('#mItems').addEventListener('click',async e=>{
   else if(d.orm){const [i,j]=d.orm.split(':');if(I[i].o.length<2)return toast('An item needs at least one size.',1);I[i].o.splice(j,1);markDirty();renderItems()}
   else if(d.dup!=null){const src=I[d.dup],copy=JSON.parse(JSON.stringify(src));copy.name='Copy of '+src.name;copy.id=uniqId(copy.name);delete copy.off;I.splice(+d.dup+1,0,copy);markDirty();renderItems();document.getElementById('mi-'+copy.id)?.scrollIntoView({behavior:'smooth',block:'center'});toast('Copied — rename it, set the price, then Save menu')}
   else if(d.feat!=null){I[d.feat].feat?delete I[d.feat].feat:I[d.feat].feat=true;markDirty();renderItems()}
-  else if(d.off!=null){I[d.off].off?delete I[d.off].off:I[d.off].off=true;markDirty();renderItems()}
+  else if(d.off!=null){const it=I[d.off];it.off?delete it.off:it.off=true;
+    if(dirty){markDirty();renderItems();toast('Sold-out change is waiting with your other edits. Tap Save menu.')}
+    else{renderItems();try{MENU=await api('menu',{method:'PUT',body:JSON.stringify(MENU)});renderItems();toast(it.off?it.name+' is SOLD OUT on the app':it.name+' is back on the app')}catch(err){it.off?delete it.off:it.off=true;renderItems();toast(err.message,1)}}}
   else if(d.up!=null||d.dn!=null){const i=+(d.up??d.dn),cat=I[i].cat,step=d.up!=null?-1:1;let j=i+step;while(I[j]&&I[j].cat!==cat)j+=step;if(I[j]){[I[i],I[j]]=[I[j],I[i]];markDirty();renderItems()}}
   else if(d.irm!=null){const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again';return}I.splice(d.irm,1);markDirty();renderItems()}
   else if(d.phrm){try{await api('photo/'+d.phrm,{method:'DELETE'});delete PHOTOS[d.phrm];renderItems();toast('Photo removed')}catch(err){toast(err.message,1)}}
@@ -609,7 +631,7 @@ $('#bForm').addEventListener('submit',async e=>{e.preventDefault();
   try{const r=await api('batches',{method:'POST',body:JSON.stringify({product:$('#bProd').value,units:$('#bUnits').value,made:$('#bMade').value,fp:$('#bFp').value,ifra:$('#bIfra').value,lots:$('#bLots').value})});toast('Batch '+r.id+' created');$('#bFp').value='';loadOils()}catch(err){toast(err.message,1)}});
 $('#shopSave').addEventListener('click',async()=>{try{await api('shop',{method:'PUT',body:JSON.stringify(SHOP)});$('#shopMsg').textContent='Saved. Live in the shop now.';toast('Formulas saved')}catch(err){toast(err.message,1);$('#shopMsg').textContent=err.message}});
 function showLabel(b){
-  const c=Bl.check(b.formula,b.kind,SHOP),size=b.kind==='hair'?SHOP.hair.size:SHOP.perfumeSize;
+  const c=Bl.check(b.formula,b.kind,SHOP),size=b.kind==='hair'?(/butter/i.test(b.name)?SHOP.hair.butterSize:SHOP.hair.size):SHOP.perfumeSize;
   const warn=['For external use only.','Patch test before first use.','Avoid eyes and broken skin.','Keep out of reach of children.','Stop use if irritation occurs.'];
   if(c.flags.includes('pregnancy'))warn.push('Ask a doctor before use if pregnant or nursing.');
   if(c.flags.some(f=>/not for children/.test(f)))warn.push('Not for children under 6.');
@@ -664,6 +686,17 @@ $('#tvList').addEventListener('click',e=>{const d=e.target.closest('button')?.da
 $('#tvSave').addEventListener('click',async()=>{TVD.name=$('#tvName').value;TVD.tagline=$('#tvTag').value;TVD.shuffle=$('#tvShuf').checked;
   try{TVD=await api('tv',{method:'PUT',body:JSON.stringify(TVD)});renderTv();toast('Channel saved — live now')}catch(err){toast(err.message,1)}});
 
+/* ---------- social wall ---------- */
+let SOC={posts:[]};
+const socKind=u=>(/tiktok\.com/.test(u)&&'TikTok')||(/instagram\.com/.test(u)&&'Instagram')||(/(facebook\.com|fb\.watch)/.test(u)&&'Facebook')||(/(x|twitter)\.com/.test(u)&&'X')||(/(youtube\.com|youtu\.be)/.test(u)&&'YouTube')||(/threads\.(net|com)/.test(u)&&'Threads')||null;
+async function loadSocial(){try{SOC=DEMO?(MOCK.social||{posts:[]}):await (await fetch('api/social',{cache:'no-store'})).json()}catch(e){}renderSoc()}
+function renderSoc(){$('#socList').innerHTML=SOC.posts.map((p,i)=>`<div class="tvr" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(socKind(p.url)||'?')}</b> · ${esc(p.name||'Customer')} <span class="mute">${esc(p.url)}</span></span>
+  <span style="display:flex;gap:4px"><button type="button" data-su="${i}" aria-label="Move up">↑</button><button type="button" class="r" data-sr="${i}" aria-label="Remove">×</button></span></div>`).join('')||'<p class="mute">No posts yet.</p>'}
+$('#socAdd').addEventListener('submit',e=>{e.preventDefault();const url=$('#socUrl').value.trim();if(!socKind(url))return toast('Use a Facebook, TikTok, Instagram, X, YouTube or Threads post link.',1);
+  SOC.posts.unshift({url,name:$('#socName').value.trim(),quote:$('#socQuote').value.trim()});e.target.reset();renderSoc();$('#socMsg').textContent='Unsaved changes'});
+$('#socList').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;const P=SOC.posts;if(d.sr!=null)P.splice(d.sr,1);if(d.su>0)[P[d.su-1],P[d.su]]=[P[d.su],P[d.su-1]];renderSoc();$('#socMsg').textContent='Unsaved changes'});
+$('#socSave').addEventListener('click',async()=>{try{SOC=await api('social',{method:'PUT',body:JSON.stringify(SOC)});renderSoc();$('#socMsg').textContent='Saved. Live on the app.';toast('Love wall saved')}catch(err){toast(err.message,1)}});
+
 /* ---------- demo kitchen (preview only, in memory) ---------- */
 const MOCK={};
 function seed(){
@@ -711,6 +744,8 @@ async function mock(path,opt={}){
     const b={id:`GH-${sig.id.replace(/[^a-z0-9]/gi,'').slice(0,6).toUpperCase()}-${made.slice(2).replace(/-/g,'')}-${(MOCK.batches||[]).length+1}`,product:sig.id,name,kind,formula,units:+body.units||1,made,ready:rd.toISOString().slice(0,10),fp:body.fp===''?null:+body.fp,ifra_ref:body.ifra,lots:body.lots,status:'curing'};
     (MOCK.batches=MOCK.batches||[]).unshift(b);return{id:b.id}}
   if((m=p.match(/^batches\/(.+)$/))){const b=MOCK.batches.find(x=>x.id===m[1]);if(body.fp!=null)b.fp=body.fp===''?null:+body.fp;if(body.status)b.status=body.status;return{ok:true}}
+  if(p==='social'&&M==='PUT'){MOCK.social={posts:body.posts};return MOCK.social}
+  if(p==='kitchen'&&M==='PUT'){MOCK.kitchen={open:!!body.open,message:body.message||''};return MOCK.kitchen}
   if(p==='tv'&&M==='PUT'){MOCK.tv={...body,epoch:body.epoch||new Date().toISOString()};return MOCK.tv}
   throw new Error('Not available in the demo.');
 }
@@ -718,7 +753,7 @@ $('#demoBtn').addEventListener('click',()=>{DEMO=true;seed();TOKEN='demo';start(
 fetch('api/config',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0}).catch(()=>{$('#demoBox').hidden=false});
 
 /* ---------- start ---------- */
-async function start(){$('#login').hidden=true;$('#app').hidden=false;await loadMenu();await loadPops();loadOrders();fillPop(null)}
+async function start(){$('#login').hidden=true;$('#app').hidden=false;loadK();await loadMenu();await loadPops();loadOrders();fillPop(null)}
 if(TOKEN&&TOKEN!=='demo')api('ping').then(start).catch(()=>{});
 }
 </script>
