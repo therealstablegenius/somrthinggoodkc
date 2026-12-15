@@ -1,7 +1,7 @@
 // My Gifted Hands Catering — API Worker (food pop-ups, oils shop, Something Good TV)
 import '../public/blend.js';
 const Blend = globalThis.Blend;
-import { discover, maybeDiscover, loadAuto, saveAuto, publicAuto } from './tvfind.js';
+import { discover, maybeDiscover, loadAuto, saveAuto, publicAuto, curatedFor, refreshCurated } from './tvfind.js';
 // D1 (customers, orders) · R2 (menu, photos, receipts, exports) · Stripe Checkout · Twilio SMS · Web Push
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json', ...h } });
 const bad = (m, s = 400) => json({ error: m }, s);
@@ -37,7 +37,7 @@ export default {
       if (p === '/api/kitchen' && req.method === 'GET') return json(await kitchenState(env), 200, { 'cache-control': 'no-cache' });
       if (p === '/api/shop' && req.method === 'GET') return json(await getShop(env, url), 200, { 'cache-control': 'no-cache' });
       if (p === '/api/shop/checkout' && req.method === 'POST') return shopCheckout(req, env, url);
-      if (p === '/api/tv' && req.method === 'GET') { ctx.waitUntil(maybeDiscover(env).catch(e => console.error('tv discover', e))); return json(await getTv(env, url), 200, { 'cache-control': 'no-cache' }); }
+      if (p === '/api/tv' && req.method === 'GET') { ctx.waitUntil(maybeDiscover(env).catch(e => console.error('tv discover', e))); return json(await getTv(env, url, ctx), 200, { 'cache-control': 'no-cache' }); }
       if (p === '/api/checkout' && req.method === 'POST') return checkout(req, env, url);
       if (p === '/api/stripe-webhook' && req.method === 'POST') return stripeWebhook(req, env, ctx, url);
       let m;
@@ -769,10 +769,14 @@ async function shopCheckout(req, env, url) {
 }
 
 // ---------- Something Good TV ----------
-async function getTv(env, url) {
+async function getTv(env, url, ctx) {
   const o = await env.BUCKET.get('tv.json');
   const tv = o ? await o.json() : await (await env.ASSETS.fetch(new Request(new URL('/tv.json', url)))).json();
-  tv.auto = publicAuto(await loadAuto(env));
+  const auto = await loadAuto(env);
+  // Curated programming (KC hip hop, cooking, free movies) first, then approved finds.
+  const cur = await curatedFor(env, ctx, auto.blocked).catch(e => { console.error('curated', e); return []; });
+  const have = new Set(cur.map(x => x.key));
+  tv.auto = [...cur, ...publicAuto(auto).filter(x => !have.has(x.key))];
   return tv;
 }
 

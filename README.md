@@ -32,6 +32,8 @@ Every push to `main` runs `.github/workflows/deploy.yml`, which updates the data
 A paid order is confirmed three ways, whichever happens first: the Stripe webhook, the customer landing back on their order page (the app asks Stripe directly), or the kitchen screen, which checks recent unpaid checkouts with Stripe each time it refreshes (at most every 30 seconds). The status flip is atomic, so the chef gets one alert (text, email and push), never duplicates.
 
 ## Something Good TV
+**Curated programming** (no API key needed) lives in `CURATED` at the bottom of `worker/tvfind.js`: Kansas City hip hop (Rich The Factor, Fat Tone, Strange Music's KC artists), soul-food cooking (Smokin' & Grillin' with AB, Soul Food Cooking) and licensed free movies (Popcornflix, FilmRise Movies). Hand-picked videos always play; channel and playlist feeds refresh every 6 hours with their newest uploads (no Shorts or trailers). Add an artist or channel by adding a video ID, `channel` ID or `playlist` ID there. Videos that block embedding are skipped automatically.
+
 Kitchen → TV: paste YouTube links, reorder, save. The channel loops the list around the clock, and every viewer sees the same video at the same moment. Videos must allow embedding.
 
 ---

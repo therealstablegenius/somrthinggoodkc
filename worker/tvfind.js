@@ -152,3 +152,88 @@ export function publicAuto(d) {
   if (!d.settings.on) return [];
   return d.items.filter(x => !BLOCK.test(x.title || '') && !BLOCK.test(x.credit || '')).map(({ key, src, id, url, title, dur, credit, license, licenseUrl, link }) => ({ key, src, id, url, title, dur, credit, license, licenseUrl, link }));
 }
+
+// ---------- Curated programming (no API key needed) ----------
+// Hand-picked videos plus the newest uploads from trusted channels and playlists, read from YouTube's public RSS feeds.
+// Everything plays in YouTube's own player, so views and ads stay with the creators; videos whose owners
+// block embedding are skipped automatically by the player. Anything removed in the admin stays blocked.
+const HARD_BLOCK = /\b(nsfw|xxx|porn\w*|nude|onlyfans)\b/i;
+export const CURATED = {
+  music: {
+    videos: [ // Kansas City hip hop: Rich The Factor and Fat Tone
+      { id: 'cMtPMkrX7_E', title: 'Rich The Factor - So Federal', dur: 200, credit: 'Rich The Factor' },
+      { id: 'IVBDSa7SJos', title: 'Rich The Factor - Supabad 2', dur: 190, credit: 'Rich The Factor' },
+      { id: 'QE2oEawjWHo', title: 'Rich The Factor - Cake Walk', dur: 210, credit: 'Rich The Factor' },
+      { id: 'PhxVkDrHtsk', title: 'Rich The Factor - Corporate Tunnel', dur: 185, credit: 'Rich The Factor' },
+      { id: '7jNLRolmu-Y', title: 'Rich The Factor & J-Diggs - Hi Performance', dur: 194, credit: 'Rich The Factor' },
+      { id: 'RbSv9FqDLY0', title: 'Rich The Factor - MFR', credit: 'Rich The Factor' },
+      { id: 's6CHpn0I5As', title: 'Fat Tone - OG Stacka Dolla', credit: 'Fat Tone' },
+      { id: '0Mx3Aidny1o', title: 'Fat Tone - 08 A Million', credit: 'Fat Tone' },
+      { id: 'r22fbSSed_8', title: "Fat Tone - I'm From KC", credit: 'Fat Tone' },
+      { id: 'HzA0_VZrLN8', title: 'Fat Tone - Juicy', credit: 'Fat Tone' }
+    ],
+    feeds: [
+      { playlist: 'PLJyY8EplTN-xHORIBSo68f3_ltY1QNoIa', credit: 'Rich The Factor', max: 15 },
+      { channel: 'UC87iZ03xDe8csLCjWyV2E0A', credit: 'Strange Music (KC)', max: 8, match: /tech n9ne|krizz kaliko|kutt calhoun|kansas city|\bkc\b/i, skip: /interview|behind the scenes|vlog|podcast|live stream|giveaway/i }
+    ]
+  },
+  cooking: {
+    feeds: [
+      { channel: 'UC6tJ9C5SBvK6b-0cejoc4vg', credit: "Smokin' & Grillin' with AB", max: 10 },
+      { channel: 'UClU1_8hUFeixVByX_MG5pMg', credit: 'Soul Food Cooking', max: 10 }
+    ]
+  },
+  movies: {
+    feeds: [ // licensed free movie channels
+      { channel: 'UCVFYikepF-avelvuIaQ_lHA', credit: 'Popcornflix', max: 6, match: /full movie|full film|free movie/i },
+      { channel: 'UC8IHAQMuiJdY6ALuhG7iU8Q', credit: 'FilmRise Movies', max: 6, match: /full movie|full film|free movie/i }
+    ]
+  }
+};
+const CKEY = 'tv-curated.json';
+const unxml = s => String(s || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+
+async function fromFeed(cat, f) {
+  const q = f.playlist ? 'playlist_id=' + f.playlist : 'channel_id=' + f.channel;
+  const r = await fetch('https://www.youtube.com/feeds/videos.xml?' + q, { headers: { 'user-agent': 'SomethingGoodTV/1.0 (+https://somethinggoodkc.vip)' } });
+  if (!r.ok) throw new Error(`feed ${f.credit} ${r.status}`);
+  const xml = await r.text(), out = [];
+  for (const e of xml.split('<entry>').slice(1)) {
+    const id = (e.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/) || [])[1];
+    const title = unxml((e.match(/<title>([\s\S]*?)<\/title>/) || [])[1]).trim();
+    if (!id || !title || HARD_BLOCK.test(title) || /#shorts?\b|\btrailer\b|\bteaser\b/i.test(title)) continue;
+    if (f.match && !f.match.test(title)) continue;
+    if (f.skip && f.skip.test(title)) continue;
+    out.push({ key: 'yt:' + id, src: 'yt', id, title: title.slice(0, 140), dur: 0, cat, link: 'https://www.youtube.com/watch?v=' + id, credit: f.credit, license: 'YouTube embed' });
+    if (out.length >= (f.max || 10)) break;
+  }
+  return out;
+}
+
+export async function refreshCurated(env) {
+  const items = [], errors = [], seen = new Set();
+  for (const [cat, c] of Object.entries(CURATED)) {
+    for (const v of c.videos || []) items.push({ key: 'yt:' + v.id, src: 'yt', id: v.id, title: v.title, dur: v.dur || 0, cat, link: 'https://www.youtube.com/watch?v=' + v.id, credit: v.credit, license: 'YouTube embed' });
+    for (const f of c.feeds || []) {
+      try { items.push(...await fromFeed(cat, f)); } catch (e) { errors.push(String(e.message || e)); }
+    }
+  }
+  const uniq = items.filter(x => !seen.has(x.key) && seen.add(x.key));
+  const d = { at: new Date().toISOString(), items: uniq, errors: errors.slice(0, 5) };
+  await env.BUCKET.put(CKEY, JSON.stringify(d), { httpMetadata: { contentType: 'application/json' } });
+  return d;
+}
+
+// Curated lineup for the player; refreshed in the background when older than 6 hours.
+export async function curatedFor(env, ctx, blocked = []) {
+  const o = await env.BUCKET.get(CKEY);
+  let d = o ? await o.json() : null;
+  if (!d) d = await refreshCurated(env).catch(() => null);
+  else if (Date.now() - Date.parse(d.at || 0) > 6 * 36e5 && ctx?.waitUntil) ctx.waitUntil(refreshCurated(env).catch(e => console.error('curated', e)));
+  const no = new Set(blocked);
+  // Interleave so the channel moves between music, cooking and movies.
+  const by = {}; for (const x of d?.items || []) if (!no.has(x.key)) (by[x.cat] ||= []).push(x);
+  const lanes = Object.values(by), out = [];
+  for (let i = 0; lanes.some(l => i < l.length); i++) for (const l of lanes) if (i < l.length) out.push(l[i]);
+  return out.map(({ key, src, id, title, dur, credit, license, link }) => ({ key, src, id, title, dur, credit, license, link }));
+}
