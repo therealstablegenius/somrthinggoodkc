@@ -6,6 +6,8 @@ routes = [
 ]
 main = "worker/index.js"
 compatibility_date = "2026-11-01"
+# Keep values entered in the Cloudflare dashboard (Twilio number, chef phone) across deploys
+keep_vars = true
 
 # The PWA (public/) is served by the same Worker, so the API is same-origin.
 [assets]
@@ -24,11 +26,11 @@ bucket_name = "gifted-hands-files"
 
 [vars]
 BUSINESS_NAME = "My Gifted Hands Catering"
-VAPID_PUBLIC = ""          # from: node scripts/gen-vapid.mjs
 VAPID_SUBJECT = "mailto:orders@somethinggoodkc.vip"
-TWILIO_FROM = ""           # your Twilio number, +1XXXXXXXXXX
-OWNER_PHONE = ""           # chef's cell for new-order texts, +1XXXXXXXXXX
 
+# Set in Cloudflare → Workers → gifted-hands → Settings → Variables and Secrets:
+#   TWILIO_FROM (text) your Twilio number, +1XXXXXXXXXX · OWNER_PHONE (text) chef's cell for new-order texts
+# Phone-alert (VAPID) keys are created automatically and kept in D1; set VAPID_PUBLIC + VAPID_PRIVATE_JWK only to override.
 # Secrets (wrangler secret put NAME):
 #   ADMIN_PASSWORD (kitchen login), STRIPE_SECRET, STRIPE_WEBHOOK_SECRET,
 #   ADMIN_TOKEN (optional, scripts only),

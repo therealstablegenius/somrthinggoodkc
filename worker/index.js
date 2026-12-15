@@ -14,6 +14,7 @@ export default {
     ctx.waitUntil(discover(env).catch(e => console.error('tv discover', e)));
   },
   async fetch(req, env, ctx) {
+    env = await withKeys(env).catch(e => { console.error('push keys', e); return env; });
     const url = new URL(req.url);
     const p = url.pathname;
     try {
@@ -796,6 +797,26 @@ async function sms(env, to, body) {
   });
   if (!r.ok) console.error('twilio', await r.text());
   return r.ok;
+}
+
+// ---------- Phone-alert keys ----------
+// If VAPID keys aren't set as Worker secrets, the Worker makes its own pair once and keeps it in D1.
+// INSERT OR IGNORE makes the first pair win, so every server uses the same keys.
+let VAPID_KEYS = null;
+async function withKeys(env) {
+  if (env.VAPID_PUBLIC && env.VAPID_PRIVATE_JWK) return env;
+  if (!VAPID_KEYS) {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS app_keys (k TEXT PRIMARY KEY, v TEXT NOT NULL)').run();
+    let row = await env.DB.prepare("SELECT v FROM app_keys WHERE k='vapid'").first();
+    if (!row) {
+      const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+      const pair = { pub: b64u(await crypto.subtle.exportKey('raw', kp.publicKey)), jwk: JSON.stringify(await crypto.subtle.exportKey('jwk', kp.privateKey)) };
+      await env.DB.prepare("INSERT OR IGNORE INTO app_keys (k, v) VALUES ('vapid', ?)").bind(JSON.stringify(pair)).run();
+      row = await env.DB.prepare("SELECT v FROM app_keys WHERE k='vapid'").first();
+    }
+    VAPID_KEYS = JSON.parse(row.v);
+  }
+  return Object.assign(Object.create(env), { VAPID_PUBLIC: VAPID_KEYS.pub, VAPID_PRIVATE_JWK: VAPID_KEYS.jwk });
 }
 
 // ---------- Web Push (VAPID, payload-free; the service worker fetches the note) ----------
