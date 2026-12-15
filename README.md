@@ -28,6 +28,9 @@ Every push to `main` runs `.github/workflows/deploy.yml`, which updates the data
 - **Labels and records:** batch numbers, INCI ingredients in descending order, warnings and an adverse-event contact. Fill in the business address and contact on the label before printing.
 - Not legal advice: confirm labeling, MoCRA and shipping requirements for your products.
 
+## Every paid order reaches the kitchen
+A paid order is confirmed three ways, whichever happens first: the Stripe webhook, the customer landing back on their order page (the app asks Stripe directly), or a sweep every 5 minutes that checks recent unpaid checkouts with Stripe. The status flip is atomic, so the chef gets one alert (text, email and push), never duplicates.
+
 ## Something Good TV
 Kitchen → TV: paste YouTube links, reorder, save. The channel loops the list around the clock, and every viewer sees the same video at the same moment. Videos must allow embedding.
 

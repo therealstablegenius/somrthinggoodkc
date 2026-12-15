@@ -11,6 +11,7 @@ const STATUSES = ['pending', 'paid', 'preparing', 'ready', 'done', 'cancelled'];
 
 export default {
   async scheduled(event, env, ctx) {
+    if (event.cron === '*/5 * * * *') { ctx.waitUntil(sweepPending(env, ctx).catch(e => console.error('order sweep', e))); return; }
     ctx.waitUntil(discover(env).catch(e => console.error('tv discover', e)));
   },
   async fetch(req, env, ctx) {
@@ -41,7 +42,11 @@ export default {
       if (p === '/api/checkout' && req.method === 'POST') return checkout(req, env, url);
       if (p === '/api/stripe-webhook' && req.method === 'POST') return stripeWebhook(req, env, ctx, url);
       let m;
-      if ((m = p.match(/^\/api\/order\/([\w-]+)$/)) && req.method === 'GET') return orderStatus(env, m[1]);
+      if ((m = p.match(/^\/api\/order\/([\w-]+)$/)) && req.method === 'GET') {
+        const po = await env.DB.prepare("SELECT id, stripe_session FROM orders WHERE id=? AND status='pending'").bind(m[1]).first();
+        if (po) await confirmWithStripe(env, ctx, url, po);
+        return orderStatus(env, m[1]);
+      }
       if ((m = p.match(/^\/api\/order\/([\w-]+)\/push$/)) && req.method === 'POST') {
         const { sub } = await req.json();
         if (!sub?.endpoint?.startsWith('https://')) return bad('bad subscription');
@@ -270,27 +275,55 @@ async function stripeWebhook(req, env, ctx, url) {
   if (!(await verifyStripe(body, req.headers.get('stripe-signature'), env.STRIPE_WEBHOOK_SECRET))) return bad('bad signature', 400);
   const ev = JSON.parse(body);
   if (ev.type === 'checkout.session.completed' && ev.data.object.payment_status === 'paid') {
-    const id = ev.data.object.metadata?.order_id;
-    const o = await env.DB.prepare('SELECT o.*, c.name, c.phone, c.sms_ok, p.title AS popup_title FROM orders o JOIN customers c ON c.id=o.customer_id LEFT JOIN popups p ON p.id=o.popup_id WHERE o.id=?').bind(id).first();
-    if (o && o.status === 'pending') {
-      const t = now();
-      const sh = ev.data.object.collected_information?.shipping_details || ev.data.object.shipping_details;
-      if (sh?.address) {
-        const a = sh.address;
-        await env.DB.prepare('UPDATE orders SET address=? WHERE id=?').bind([sh.name, a.line1, a.line2, `${a.city}, ${a.state} ${a.postal_code}`].filter(Boolean).join(', '), id).run();
-      }
-      await env.DB.batch([
-        env.DB.prepare("UPDATE orders SET status='paid', updated=? WHERE id=?").bind(t, id),
-        env.DB.prepare('UPDATE customers SET order_count=order_count+1, total_cents=total_cents+?, last_order=? WHERE id=?').bind(o.total_cents, t, o.customer_id)
-      ]);
-      ctx.waitUntil(Promise.all([
-        env.BUCKET.put(`receipts/${t.slice(0, 7)}/${id}.json`, JSON.stringify({ ...o, status: 'paid', paid_at: t, stripe: ev.data.object.id }), { httpMetadata: { contentType: 'application/json' } }),
-        alertKitchen(env, { ...o, address: sh?.address ? [sh.name, sh.address.line1, sh.address.city].filter(Boolean).join(', ') : o.address }, url).catch(e => console.error('alert', e)),
-        o.sms_ok ? sms(env, o.phone, `${env.BUSINESS_NAME}: thanks ${o.name.split(' ')[0]}, order ${orderNo(id)} is in. We'll text you when it's ready. Reply STOP to opt out.`) : null
-      ]));
-    }
+    await markPaid(env, ctx, url, ev.data.object.metadata?.order_id, ev.data.object);
   }
   return json({ received: true });
+}
+
+// Every paid order reaches the kitchen, whichever path confirms it first:
+// the Stripe webhook, the customer landing back on the order page, or the 5-minute sweep.
+// The status flip is atomic, so the kitchen is alerted exactly once.
+async function markPaid(env, ctx, url, id, session) {
+  if (!id) return false;
+  const o = await env.DB.prepare('SELECT o.*, c.name, c.phone, c.sms_ok, p.title AS popup_title FROM orders o JOIN customers c ON c.id=o.customer_id LEFT JOIN popups p ON p.id=o.popup_id WHERE o.id=?').bind(id).first();
+  if (!o || o.status !== 'pending') return false;
+  const t = now();
+  const sh = session.collected_information?.shipping_details || session.shipping_details;
+  const flip = await env.DB.prepare("UPDATE orders SET status='paid', updated=? WHERE id=? AND status='pending'").bind(t, id).run();
+  if (!flip.meta?.changes) return false; // another path already confirmed it
+  const stmts = [env.DB.prepare('UPDATE customers SET order_count=order_count+1, total_cents=total_cents+?, last_order=? WHERE id=?').bind(o.total_cents, t, o.customer_id)];
+  if (sh?.address) {
+    const a = sh.address;
+    stmts.push(env.DB.prepare('UPDATE orders SET address=? WHERE id=?').bind([sh.name, a.line1, a.line2, `${a.city}, ${a.state} ${a.postal_code}`].filter(Boolean).join(', '), id));
+  }
+  await env.DB.batch(stmts);
+  const work = Promise.all([
+    env.BUCKET.put(`receipts/${t.slice(0, 7)}/${id}.json`, JSON.stringify({ ...o, status: 'paid', paid_at: t, stripe: session.id }), { httpMetadata: { contentType: 'application/json' } }),
+    alertKitchen(env, { ...o, address: sh?.address ? [sh.name, sh.address.line1, sh.address.city].filter(Boolean).join(', ') : o.address }, url).catch(e => console.error('alert', e)),
+    o.sms_ok ? sms(env, o.phone, `${env.BUSINESS_NAME}: thanks ${o.name.split(' ')[0]}, order ${orderNo(id)} is in. We'll text you when it's ready. Reply STOP to opt out.`) : null
+  ]);
+  if (ctx?.waitUntil) ctx.waitUntil(work); else await work;
+  return true;
+}
+
+// Ask Stripe directly whether a pending order's checkout was paid.
+async function confirmWithStripe(env, ctx, url, o) {
+  if (!o?.stripe_session || !env.STRIPE_SECRET) return false;
+  try {
+    const r = await fetch('https://api.stripe.com/v1/checkout/sessions/' + encodeURIComponent(o.stripe_session), { headers: { authorization: 'Bearer ' + env.STRIPE_SECRET } });
+    if (!r.ok) return false;
+    const sess = await r.json();
+    if (sess.payment_status !== 'paid' || (sess.metadata?.order_id && sess.metadata.order_id !== o.id)) return false;
+    return await markPaid(env, ctx, url, o.id, sess);
+  } catch (e) { console.error('stripe confirm', e); return false; }
+}
+
+// Safety net: every 5 minutes, check recent unpaid checkouts with Stripe.
+async function sweepPending(env, ctx) {
+  const since = new Date(Date.now() - 24 * 3600e3).toISOString();
+  const { results } = await env.DB.prepare("SELECT id, stripe_session FROM orders WHERE status='pending' AND stripe_session IS NOT NULL AND created > ? ORDER BY created DESC LIMIT 50").bind(since).all();
+  const url = new URL('https://' + (env.PUBLIC_HOST || 'somethinggoodkc.vip'));
+  for (const o of results || []) await confirmWithStripe(env, ctx, url, o);
 }
 
 async function verifyStripe(payload, header, secret) {
