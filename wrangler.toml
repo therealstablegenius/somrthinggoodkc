@@ -34,6 +34,3 @@ OWNER_PHONE = ""           # chef's cell for new-order texts, +1XXXXXXXXXX
 #   ADMIN_TOKEN (optional, scripts only),
 #   TWILIO_SID, TWILIO_TOKEN, VAPID_PRIVATE_JWK
 
-# Safety net: confirms paid orders with Stripe every 5 minutes if a webhook was missed
-[triggers]
-crons = ["*/5 * * * *"]

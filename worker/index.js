@@ -11,7 +11,6 @@ const STATUSES = ['pending', 'paid', 'preparing', 'ready', 'done', 'cancelled'];
 
 export default {
   async scheduled(event, env, ctx) {
-    if (event.cron === '*/5 * * * *') { ctx.waitUntil(sweepPending(env, ctx).catch(e => console.error('order sweep', e))); return; }
     ctx.waitUntil(discover(env).catch(e => console.error('tv discover', e)));
   },
   async fetch(req, env, ctx) {
@@ -281,7 +280,7 @@ async function stripeWebhook(req, env, ctx, url) {
 }
 
 // Every paid order reaches the kitchen, whichever path confirms it first:
-// the Stripe webhook, the customer landing back on the order page, or the 5-minute sweep.
+// the Stripe webhook, the customer landing back on the order page, or the kitchen screen's refresh.
 // The status flip is atomic, so the kitchen is alerted exactly once.
 async function markPaid(env, ctx, url, id, session) {
   if (!id) return false;
@@ -318,7 +317,8 @@ async function confirmWithStripe(env, ctx, url, o) {
   } catch (e) { console.error('stripe confirm', e); return false; }
 }
 
-// Safety net: every 5 minutes, check recent unpaid checkouts with Stripe.
+// Safety net: whenever the kitchen screen refreshes (at most every 30 s), check recent unpaid checkouts with Stripe.
+let lastSweep = 0;
 async function sweepPending(env, ctx) {
   const since = new Date(Date.now() - 24 * 3600e3).toISOString();
   const { results } = await env.DB.prepare("SELECT id, stripe_session FROM orders WHERE status='pending' AND stripe_session IS NOT NULL AND created > ? ORDER BY created DESC LIMIT 50").bind(since).all();
@@ -582,6 +582,8 @@ async function admin(req, env, url, path, ctx) {
     return json(tv);
   }
   if (path === 'orders') {
+    // Kitchen screen refreshes every 15 s: use it to confirm any paid checkout Stripe hasn't reported yet.
+    if (Date.now() - lastSweep > 30000) { lastSweep = Date.now(); await sweepPending(env, ctx).catch(e => console.error('order sweep', e)); }
     const st = url.searchParams.get('status');
     const pop = (url.searchParams.get('popup') || '').replace(/[^\w-]/g, '');
     const conds = [], args = [];
