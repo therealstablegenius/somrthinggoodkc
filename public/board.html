@@ -30,6 +30,7 @@ main{flex:1;display:grid;grid-template-columns:1.6fr 1fr;gap:24px;padding:24px 2
 .queue .n{font-size:clamp(18px,2vw,24px);opacity:.8}
 .empty{color:var(--mute);border:1px dashed var(--line);border-radius:16px;padding:22px;text-align:center}
 footer{text-align:center;padding:14px;color:var(--gold);font-family:Cinzel,serif;font-size:12px;letter-spacing:.42em;text-transform:uppercase}
+.n{flex-wrap:wrap}.n .ot{flex:0 0 auto;width:100%;order:9;white-space:normal;font-size:16px;line-height:1.3}:root{--ot-accent:var(--gold,#e0b24f)}
 @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
@@ -41,6 +42,7 @@ footer{text-align:center;padding:14px;color:var(--gold);font-family:Cinzel,serif
     <div class="queue" style="margin-top:22px"><h2 style="color:var(--mute)">⇩ Received</h2><div class="grid" id="queue"></div></div></section>
 </main>
 <footer>Something Good · Show your order number at pickup</footer>
+<script src="order-tracker.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -49,12 +51,14 @@ function chime(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.creat
 async function load(){
   let list=[];try{const r=await fetch('api/board',{cache:'no-store'});if(r.ok)list=await r.json();else throw 0}catch(e){if(location.protocol==='file:'||!/somethinggood/.test(location.hostname))list=[{number:'GH-A3F9',status:'ready'},{number:'GH-17C2',status:'preparing'},{number:'GH-90BE',status:'preparing'},{number:'GH-5D41',status:'paid'}];else return}
   const by=s=>list.filter(o=>o.status===s);
+  const STEPS=[{label:'Received'},{label:'Cooking'},{label:'Ready'},{label:'Picked up'}];
+  const meter=(at,settled)=>window.OrderTracker?OrderTracker.html({steps:STEPS,at,compact:true,settled}):'';
   const ready=by('ready');
   if(!first&&ready.some(o=>!seen.has(o.number)))chime();
   seen=new Set(ready.map(o=>o.number));first=false;
-  $('#ready').innerHTML=ready.map(o=>`<div class="n"><small>READY</small>${esc(o.number)}</div>`).join('')||'<div class="empty">Nothing ready yet. Watch this space.</div>';
-  $('#prep').innerHTML=by('preparing').map(o=>`<div class="n">${esc(o.number)}<small>cooking</small></div>`).join('')||'<div class="empty">The kitchen is caught up.</div>';
-  $('#queue').innerHTML=by('paid').map(o=>`<div class="n">${esc(o.number)}<small>in line</small></div>`).join('')||'<div class="empty">No orders waiting.</div>';
+  $('#ready').innerHTML=ready.map(o=>`<div class="n"><small>READY</small>${esc(o.number)}${meter(2,true)}</div>`).join('')||'<div class="empty">Nothing ready yet. Watch this space.</div>';
+  $('#prep').innerHTML=by('preparing').map(o=>`<div class="n">${esc(o.number)}<small>cooking</small>${meter(1)}</div>`).join('')||'<div class="empty">The kitchen is caught up.</div>';
+  $('#queue').innerHTML=by('paid').map(o=>`<div class="n">${esc(o.number)}<small>in line</small>${meter(0)}</div>`).join('')||'<div class="empty">No orders waiting.</div>';
 }
 function clock(){$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
 $('#fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})};

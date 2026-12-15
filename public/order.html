@@ -29,6 +29,7 @@ button,.btn{font:inherit;min-height:48px;border-radius:12px;border:0;background:
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+:root{--ot-accent:var(--gold,#e0b24f)}
 </style>
 </head>
 <body>
@@ -37,6 +38,7 @@ button,.btn{font:inherit;min-height:48px;border-radius:12px;border:0;background:
   <h1 id="h">My order</h1>
   <div id="out"><p class="mute">Loading…</p></div>
 </div>
+<script src="order-tracker.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -46,6 +48,7 @@ const niceDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return 
 const niceTime=t=>{if(!t)return'';const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const id=new URLSearchParams(location.search).get('id');
+const SG_STEPS=[{label:'Received',icon:'🧾',say:'We got your order'},{label:'Cooking',icon:'🔥',say:'Your food is cooking'},{label:'Ready',icon:'🔔',say:'Ready for pickup!'},{label:'Picked up',icon:'🛍️',say:'Enjoy every bite!'}];
 const STEPS=['paid','preparing','ready','done'],LABEL={pending:'Waiting for payment',paid:'Order received',preparing:'In the works',ready:'Ready!',done:'Picked up',cancelled:'Cancelled'};
 let api=null;
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
@@ -61,7 +64,7 @@ async function one(){
     :`<b>Catering · ${esc(o.how)}</b><br>${esc(niceDate(o.event_date))}${o.event_time?' · '+esc(niceTime(o.event_time)):''}`;
   $('#out').innerHTML=`
     <div class="card ${o.status==='ready'?'ready':''}">${o.number?`<div style="font-family:Cinzel,serif;letter-spacing:.2em;font-size:12px;color:var(--mute)">ORDER NUMBER</div><div style="font-family:Cinzel,serif;font-size:34px;color:var(--gold);line-height:1.1;margin-bottom:6px">${esc(o.number)}</div>`:''}<div class="big">${esc(LABEL[o.status]||o.status)}</div>
-      ${o.status!=='cancelled'&&o.status!=='pending'?`<div class="track">${STEPS.map((s,i)=>`<div class="${i<=at?'on':''}"></div>`).join('')}</div><div class="labels"><span>Received</span><span>Cooking</span><span>Ready</span><span>Picked up</span></div>`:''}
+      ${o.status!=='cancelled'&&o.status!=='pending'&&window.OrderTracker?OrderTracker.html({steps:SG_STEPS,at,settled:o.status==='ready',headline:o.kind==='shop'?(['Order received','Blending your oils','Ready!','Picked up'][at]):undefined,sub:(o.created?'Placed '+OrderTracker.since(o.created):'')+(o.status==='paid'?' · the kitchen has it':o.status==='preparing'?' · on the stove now':o.status==='ready'?' · come grab it':'')}):''}
       ${o.status==='pending'?'<p class="mute">If you just paid, this updates in a moment.</p>':''}
       ${o.kind!=='shop'&&['paid','preparing','ready'].includes(o.status)?'<p class="mute" style="margin:8px 0 0">Show this number at pickup. It lights up on the pickup board when it\'s ready.</p>':''}
     </div>
@@ -71,7 +74,7 @@ async function one(){
       <p class="mute">Order #${esc(o.id.slice(0,8).toUpperCase())}</p></div>
     <div class="card" id="pushCard" hidden><p style="margin-top:0">Get an alert on this phone when your food is ready.</p><button id="pushBtn" type="button">Turn on alerts</button><p class="mute" id="pushMsg"></p></div>`;
   setupPush();
-  if(!['done','cancelled'].includes(o.status))setTimeout(one,20000);
+  if(!['done','cancelled'].includes(o.status))setTimeout(one,10000);
 }
 async function setupPush(){
   try{
