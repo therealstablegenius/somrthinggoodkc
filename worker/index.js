@@ -19,7 +19,7 @@ export default {
     try {
       // ---------- public ----------
       if (p === '/api/config') return json({
-        name: env.BUSINESS_NAME, pay: !!env.STRIPE_SECRET,
+        name: env.BUSINESS_NAME, pay: !!env.STRIPE_SECRET, order: true,
         push: env.VAPID_PUBLIC || null, sms: !!(env.TWILIO_SID && env.TWILIO_FROM)
       });
       if (p === '/api/menu' && req.method === 'GET') return json(await getMenu(env, url), 200, { 'cache-control': 'no-cache' });
@@ -176,7 +176,8 @@ function cleanMenu(m) {
 const e164 = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 10 ? '+1' + d : d.length === 11 && d[0] === '1' ? '+' + d : null; };
 
 async function checkout(req, env, url) {
-  if (!env.STRIPE_SECRET) return bad('payments not set up', 503);
+  // Without Stripe set up, orders still go straight to the kitchen as pay-at-pickup.
+  const payLater = !env.STRIPE_SECRET;
   const ks = await kitchenState(env);
   if (!ks.open) return bad(ks.message || 'The kitchen is closed right now. Check back soon!');
   const b = await req.json();
@@ -241,6 +242,12 @@ async function checkout(req, env, url) {
     how, date, time, parseInt(d.guests) || null,
     String(d.addr || '').slice(0, 200) || null, String(d.notes || '').slice(0, 1000) || null,
     b.push?.endpoint ? JSON.stringify(b.push) : null, t, t).run();
+
+  if (payLater) {
+    await env.DB.prepare("UPDATE orders SET stripe_session='PAY_AT_PICKUP' WHERE id=?").bind(id).run();
+    await markPaid(env, null, url, id, { id: 'PAY_AT_PICKUP' });
+    return json({ id, url: `${url.origin}/order.html?id=${id}&placed=1` });
+  }
 
   const f = new URLSearchParams({
     mode: 'payment', client_reference_id: id, expires_at: String(Math.floor(Date.now() / 1000) + 1860), 'metadata[order_id]': id,

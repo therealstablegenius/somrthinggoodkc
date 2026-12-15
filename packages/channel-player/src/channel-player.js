@@ -56,6 +56,7 @@ export function buildLineup(data) {
 
 const CSS = `
 :host{display:block;--cp-accent:#e0b24f;--cp-bg:#000;--cp-card:#16161a;--cp-line:#2b2a26;--cp-ink:#f4efe4;--cp-mute:#b5ad9c;--cp-radius:14px;color:var(--cp-ink);font:15px/1.5 system-ui,sans-serif}
+.poster{position:absolute;inset:0;background:#000 center/cover no-repeat;pointer-events:none;transition:opacity .4s}.poster[hidden]{display:block;opacity:0}
 .screen{position:relative;aspect-ratio:16/9;background:var(--cp-bg);border-radius:var(--cp-radius);overflow:hidden}
 .yt,.yt iframe,video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 video{object-fit:contain}
@@ -82,14 +83,14 @@ export class ChannelPlayer extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' }).innerHTML = `<style>${CSS}</style>
-      <div class="screen" part="screen"><div class="yt"><div id="yt"></div></div><video playsinline muted preload="auto" hidden></video>
+      <div class="screen" part="screen"><div class="yt"><div id="yt"></div></div><div class="poster" hidden></div><video playsinline muted preload="auto" hidden></video>
         <div class="slate" part="slate"><div><h2></h2><p>Loading the channel…</p></div></div>
         <span class="onair" hidden>ON AIR</span><div class="bug" part="bug" hidden></div>
         <button class="sound" type="button" hidden>Tap for sound</button></div>
       <div class="now" part="now"><small>NOW PLAYING</small><h3>—</h3><div class="bar"><i></i></div><div class="meta"></div><div class="credit"></div></div>
       <div class="guide" part="guide"></div>`;
     const $ = s => this.shadowRoot.querySelector(s);
-    this.el = { screen: $('.screen'), yt: $('.yt'), video: $('video'), slate: $('.slate'), slateT: $('.slate h2'), slateP: $('.slate p'), onair: $('.onair'),
+    this.el = { screen: $('.screen'), yt: $('.yt'), poster: $('.poster'), video: $('video'), slate: $('.slate'), slateT: $('.slate h2'), slateP: $('.slate p'), onair: $('.onair'),
       bug: $('.bug'), sound: $('.sound'), title: $('.now h3'), bar: $('.bar i'), meta: $('.meta'), credit: $('.credit'), guide: $('.guide'), now: $('.now') };
     this.list = []; this.cur = -1; this.muted = true; this.ready = false; this.yt = null; this.hls = null; this.epoch = 0;
     this.el.sound.onclick = () => this.unmute();
@@ -134,6 +135,20 @@ export class ChannelPlayer extends HTMLElement {
   emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true })); }
   slate(t, p) { this.el.slate.hidden = false; this.el.slateT.textContent = t; this.el.slateP.textContent = p; }
   goLive() { this.ready = true; this.el.slate.hidden = true; this.el.onair.hidden = false; this.el.sound.hidden = !this.muted; this.play(); this.emit('live'); }
+  // Show the video's thumbnail instead of a black box until it is actually playing.
+  poster(id) { const el = this.el.poster; if (!el) return; el.style.backgroundImage = id ? `url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)` : ''; el.hidden = !id; }
+  // Browsers sometimes ignore autoplay: nudge the muted player to start, a couple of times.
+  kick(id) {
+    clearTimeout(this._kick);
+    const tries = [1500, 4000, 9000]; let n = 0;
+    const go = () => { try { if (this.list[this.cur]?.id !== id || this.yt.getPlayerState?.() === 1) return; if (this.muted) this.yt.mute(); this.yt.playVideo(); } catch (e) {} if (++n < tries.length) this._kick = setTimeout(go, tries[n] - tries[n - 1]); };
+    this._kick = setTimeout(go, tries[0]);
+  }
+  // Playing: hide the thumbnail and show the real YouTube title if the lineup's label differs.
+  playing() {
+    if (this.el.poster) this.el.poster.hidden = true;
+    try { const real = this.yt.getVideoData?.()?.title, v = this.list[this.cur]; if (real && v && real !== v.title) { v.title = real; this.el.title.textContent = real; this.renderGuide?.(); } } catch (e) {}
+  }
   unmute() {
     this.muted = false; this.el.video.muted = false; if (!this.el.video.hidden) this.el.video.play().catch(() => {});
     try { this.yt.unMute(); this.yt.setVolume(100); if (this.el.video.hidden) this.yt.playVideo(); } catch (e) {}
@@ -158,7 +173,7 @@ export class ChannelPlayer extends HTMLElement {
       if (!window.YT?.Player) { const prev = window.onYouTubeIframeAPIReady; const ready = new Promise(r => (window.onYouTubeIframeAPIReady = () => { prev && prev(); r(); })); await load(YT_API); await ready; }
       this.yt = new YT.Player(this.shadowRoot.getElementById('yt'), {
         playerVars: { autoplay: 1, mute: 1, playsinline: 1, controls: 0, modestbranding: 1, rel: 0, disablekb: 1, iv_load_policy: 3 },
-        events: { onReady: () => this.goLive(), onStateChange: e => { if (e.data === 1) this.learn(this.yt.getDuration?.()); if (e.data === 0) this.ended(); }, onError: () => { if (this.list[this.cur]?.kind === 'youtube') this.skip(); } }
+        events: { onReady: () => this.goLive(), onStateChange: e => { if (e.data === 1) { this.learn(this.yt.getDuration?.()); this.playing(); } if (e.data === 0) this.ended(); }, onError: () => { if (this.list[this.cur]?.kind === 'youtube') this.skip(); } }
       });
     } catch (e) { if (this.list.some(v => v.kind !== 'youtube')) this.goLive(); else this.slate(this.data.name || 'Off air', 'Video could not load here.'); }
   }
@@ -169,8 +184,10 @@ export class ChannelPlayer extends HTMLElement {
     if (this.hls) { try { this.hls.destroy(); } catch (e) {} this.hls = null; }
     if (v.kind === 'youtube') {
       vid.pause(); vid.removeAttribute('src'); vid.hidden = true; this.el.yt.style.visibility = '';
-      if (this.yt?.loadVideoById) { this.yt.loadVideoById({ videoId: v.id, startSeconds: Math.floor(p.offset) }); this.muted ? this.yt.mute() : this.yt.unMute(); }
+      this.poster(v.id);
+      if (this.yt?.loadVideoById) { this.yt.loadVideoById({ videoId: v.id, startSeconds: Math.floor(p.offset) }); this.muted ? this.yt.mute() : this.yt.unMute(); this.kick(v.id); }
     } else {
+      this.poster(null); clearTimeout(this._kick);
       try { this.yt?.pauseVideo(); } catch (e) {} this.el.yt.style.visibility = 'hidden'; vid.hidden = false; vid.muted = this.muted;
       const seek = () => { const q = this.position; try { if (!v.live) vid.currentTime = q && q.index === p.index ? q.offset : p.offset; } catch (e) {} vid.play().catch(() => {}); };
       if (v.kind === 'hls' && !vid.canPlayType('application/vnd.apple.mpegurl')) {

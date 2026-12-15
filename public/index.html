@@ -497,7 +497,9 @@ function renderSheet(){
     <div class="qty"><button type="button" data-dec="${i}" aria-label="One less ${esc(l.m.name)}">−</button><span>${l.qty}</span><button type="button" data-inc="${i}" aria-label="One more ${esc(l.m.name)}">+</button></div></div>`).join(''):'<p class="empty">Your order is empty. Add something from the menu.</p>';
   $('#total').textContent=money(L.reduce((a,l)=>a+l.price*l.qty,0));
   store.set('mgh-cart',cart);
-  $('#payBtn').hidden=!(API?.pay||DEMO);
+  $('#payBtn').hidden=!(API?.pay||API?.order||DEMO);
+  if(!$('#payBtn').disabled)$('#payBtn').textContent=payLabel();
+  $('#copy').hidden=!!(API?.order||API?.pay);
   $('#pushWrap').hidden=!(API?.push&&'PushManager' in window);
   $('#sms').hidden=!!API?.pay||DEMO||!CONTACT.phone;
   if(!API?.pay&&CONTACT.phone)$('#sms').href=`sms:${CONTACT.phone}?&body=${encodeURIComponent(orderText())}`;
@@ -521,6 +523,7 @@ async function pushSub(){
     return (await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
   }catch(e){return null}
 }
+function payLabel(){return API&&!API.pay&&API.order&&!DEMO?'Place order · pay at pickup':'Pay now'}
 async function pay(){
   const L=lineItems(),v=id=>$(id).value.trim();
   if(!L.length)return say('Add something to your order first.',1);
@@ -530,7 +533,7 @@ async function pay(){
   if(!v('#fName')||v('#fPhone').replace(/\D/g,'').length<10)return say('Add your name and a 10-digit mobile number.',1);
   if(KITCHEN&&!KITCHEN.open)return say(KITCHEN.message||'The kitchen is closed right now. Check back soon!',1);
   if(DEMO)return demoPay(L,v);
-  const btn=$('#payBtn');btn.disabled=true;btn.textContent='Starting secure checkout…';say('');
+  const btn=$('#payBtn');btn.disabled=true;btn.textContent=API?.pay?'Starting secure checkout…':'Sending to the kitchen…';say('');
   try{
     const sub=await pushSub();
     const r=await fetch('api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
@@ -543,7 +546,7 @@ async function pay(){
     cart=[];store.set('mgh-cart',cart);
     location.href=d.url;
   }catch(e){say(e.message,1);loadPops()}
-  finally{btn.disabled=false;btn.textContent='Pay now'}
+  finally{btn.disabled=false;btn.textContent=payLabel()}
 }
 
 /* ---------- preview: simulated checkout + status ---------- */

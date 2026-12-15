@@ -474,7 +474,7 @@ function renderOrders(){
       <div class="mute">${o.kind==='shop'?`Oils order · ${o.how==='Ship'?'Ship':'Pickup · '+esc(o.popup_title||'pop-up')+' · '+esc(niceDate(o.event_date))}`:o.kind==='popup'?esc(o.popup_title||'Pop-up')+' · '+esc(niceDate(o.event_date)):`Catering · ${esc(o.how)} · ${esc(niceDate(o.event_date))} ${esc(niceTime(o.event_time))}${o.guests?' · '+o.guests+' guests':''}`}${o.address?'<br>'+esc(o.address):''}</div>
       <ul>${o.items.map(i=>`<li>${i.qty} × ${esc(i.name)}${[i.size!=='Bowl'&&i.size,i.opt].filter(Boolean).length?` <span class="mute">(${esc([i.size!=='Bowl'&&i.size,i.opt].filter(Boolean).join(' · '))})</span>`:''}</li>`).join('')}</ul>
       ${o.notes?`<div style="background:var(--card2);border-radius:8px;padding:8px"><b>Note:</b> ${esc(o.notes)}</div>`:''}
-      <div class="mute">${money(o.total_cents)} paid · alerts: ${o.sms_ok?'text':''}${o.sms_ok&&o.push?' + ':''}${o.push?'push':''}${!o.sms_ok&&!o.push?'none':''}</div>
+      <div class="mute">${money(o.total_cents)} ${o.stripe_session==='PAY_AT_PICKUP'?'<b style="color:var(--gold)">· PAY AT PICKUP</b>':'paid'} · alerts: ${o.sms_ok?'text':''}${o.sms_ok&&o.push?' + ':''}${o.push?'push':''}${!o.sms_ok&&!o.push?'none':''}</div>
       <div class="acts">${n?`<button class="${n[2]}" type="button" data-st="${esc(o.id)}" data-to="${n[0]}">${n[1]}</button>`:''}
         ${['paid','preparing','ready'].includes(o.status)?`<button class="r" type="button" data-st="${esc(o.id)}" data-to="cancelled">Cancel</button>`:''}
         ${o.status==='ready'?`<button type="button" data-st="${esc(o.id)}" data-to="ready">Re-send alert</button>`:''}</div>
